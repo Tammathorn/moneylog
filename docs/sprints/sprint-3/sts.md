@@ -1,6 +1,6 @@
 # Sprint 3 — Software Test Specification (progress)
 
-Version 1.0 (2026-11-26). Levels as in Sprint 2. Implemented in D2: F-16 FR-22.
+Version 1.2 (2026-11-29). Levels as in Sprint 2. Implemented in D2: F-16 FR-22; NFR-10 (Issue #72) test design added.
 
 | Test | AC | Lvl | Precondition / input | Action | Expected result | File |
 |---|---|---|---|---|---|---|
@@ -12,7 +12,15 @@ Version 1.0 (2026-11-26). Levels as in Sprint 2. Implemented in D2: F-16 FR-22.
 | TEST-100 | AC-76, AC-80 | E | bob signed in through the UI | Change password page → sign out → old password via API, new password via UI | success message; old 401; new signs in | e2e/sprint3-demo.spec.ts |
 | (planned) | AC-81–AC-89 | U/A/C/E | see F-15, F-16 FR-21, F-17 contracts | — | — | D3 |
 
+### NFR-10 (Issue #72)
+
+| Test | AC | Lvl | Precondition / input | Action | Expected result | File |
+|---|---|---|---|---|---|---|
+| TEST-125 | AC-87 | M | isolated local/test database; synthetic `@moneylog.test` user from environment | Run performance-data generator | Exactly 2,000 synthetic transactions for one user; prints database version; remote/non-test targets refused | server/scripts/seed-perf.ts |
+| TEST-126 | AC-87 | M | local API with TEST-125 data; synthetic login values in environment | Sign in; issue 50 `GET /api/summary` and 50 `GET /api/transactions` requests | Prints count, p50, p95 and max per endpoint; PASS only when each p95 is < 500 ms; measurement, not TDD | scripts/perf_smoke.py |
+
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-26 | Test design before implementation of FR-22. |
 | 1.1 | 2026-11-26 | Added TEST-100 (E2E) after implementation. |
+| 1.2 | 2026-11-29 | Added NFR-10 TEST-125 and TEST-126 measurement design. |
