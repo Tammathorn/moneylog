@@ -17,7 +17,7 @@ video. Owners: **TK** = Tammathorn Kananurak, **CS** = Chakriwat Srivilai.
 | F-17 NFR-11 responsive/accessible | Contract (AC-88) | Playwright at 390/834/1280 px, axe check, keyboard run of the journey | all screens | TK, 2026-12-12 |
 | CR-07 Dependabot PR #29 | Open (deferred) | Merge only with green CI after the final release candidate | — | CS, 2026-12-12 |
 | CR-09 Lab 6 UAT findings | Pending (partner team testing) | Triage each finding as DEF-xx, fix with red/green test, re-test with partner | Partner team | TK + CS, fixes by 2026-11-30, re-test by 2026-12-12 |
-| CR-10 Lab 7 findings | Pending | Same process as CR-09 | Lab 7 | TK + CS, by 2026-12-12 |
+| CR-10 Lab 7 findings | Done - implemented and deployed as CR-L7-01 | TEST-103 through TEST-106 + regression in deploy run 46258824520; post-deploy checks recorded in the Lab 7 report | PR #66, release v0.3.0 `acab132` (moneylog-00008-tl6) | Complete |
 
 ## 2. Dated plan
 
