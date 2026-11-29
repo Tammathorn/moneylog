@@ -22,6 +22,8 @@ No migration.
 
 ## 4. Acceptance criteria
 
+Implemented in `e18a35e` and tested by TEST-113 – TEST-119.
+
 | AC | Given / When / Then |
 |---|---|
 | AC-82 | For a year with transactions in Jan and Nov, each month's income/expense equals the summary for that month; empty months show 0.00; the year total equals the sum of months. |
@@ -29,7 +31,8 @@ No migration.
 | AC-84 | `year=1999`, `year=abc`, a future year → 400; Admin → 403; another user's data never counted. |
 | AC-85 | Clicking a month opens History with that month's from/to filter. |
 
-Tests: unit `monthlyReport()`; API report vs summary per month; UI table.
+Tested in `e18a35e`: unit `monthlyReport()` and year rules (TEST-113, TEST-114); API report vs summary per month, corrections,
+validation and access (TEST-115 – TEST-118); UI table and History link (TEST-119).
 Test design: `sts.md`, F-15 section (TEST-113 – TEST-119).
 
 ## 5. Clarifications (version 1.1, before implementation)

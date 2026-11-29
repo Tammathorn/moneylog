@@ -33,4 +33,4 @@ Results (2026-11-29): RED on `bcd2957` plus the new test files, 14 tests failed 
 |---|---|---|
 | 1.0 | 2026-11-26 | Test design before implementation of FR-22. |
 | 1.1 | 2026-11-26 | Added TEST-100 (E2E) after implementation. |
-| 1.2 | 2026-11-29 | F-15 test design TEST-113 – TEST-119 (#70), before implementation; after implementation, results added and the planned row limited to the remaining criteria. |
+| 1.2 | 2026-11-29 | F-15 test design TEST-113 – TEST-119 (#70), before implementation. |
