@@ -1,6 +1,6 @@
 # Sprint 3 — Software Test Specification (progress)
 
-Version 1.0 (2026-11-26). Levels as in Sprint 2. Implemented in D2: F-16 FR-22.
+Version 1.2 (2026-11-29). Levels as in Sprint 2. Implemented in D2: F-16 FR-22.
 
 | Test | AC | Lvl | Precondition / input | Action | Expected result | File |
 |---|---|---|---|---|---|---|
@@ -12,7 +12,19 @@ Version 1.0 (2026-11-26). Levels as in Sprint 2. Implemented in D2: F-16 FR-22.
 | TEST-100 | AC-76, AC-80 | E | bob signed in through the UI | Change password page → sign out → old password via API, new password via UI | success message; old 401; new signs in | e2e/sprint3-demo.spec.ts |
 | (planned) | AC-81–AC-89 | U/A/C/E | see F-15, F-16 FR-21, F-17 contracts | — | — | D3 |
 
+### NFR-11 (Issue #73)
+
+Test design before any user-interface change. Measurement rules N-1 – N-4 are in `F-17-hardening.md`. The checks are written to fail on every page that does not meet NFR-11.
+
+| Test | AC | Lvl | Precondition / input | Action | Expected result | File |
+|---|---|---|---|---|---|---|
+| TEST-127 | AC-88, NFR-11 | E | seeded users; bob with income, a split card purchase, a loan and a borrowing (removed afterwards) | open every page of N-1 at 390, 834 and 1280 px | no sideways page scroll; every key control visible inside the width | e2e/nfr11.spec.ts |
+| TEST-128 | AC-88, NFR-11 | E | as TEST-127 | run axe (WCAG 2.0/2.1 A, AA) on every page at the three widths | no serious or critical finding | e2e/nfr11.spec.ts |
+| TEST-129 | AC-88, NFR-11 | E | as TEST-127; a temporary account for the journey (removed afterwards) | Tab through every page; do the main journey with the keyboard only at 390 and 1280 px | every control receives focus; the journey completes | e2e/nfr11.spec.ts |
+
+
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-26 | Test design before implementation of FR-22. |
 | 1.1 | 2026-11-26 | Added TEST-100 (E2E) after implementation. |
+| 1.2 | 2026-11-29 | NFR-11 test design TEST-127 – TEST-129 (#73), before the checks. |
