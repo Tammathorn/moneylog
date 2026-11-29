@@ -1,0 +1,149 @@
+# F-17 NFR-12 (Issue #71) RED - branch final/71-nfr12 (from final/69-fr21 9f2b958), login code unchanged + tests + RED stub server/src/lib/rate-limit.ts (always allows)
+# Date: 2026-11-29 20:55 ICT. Expected: every new test fails on an assertion (no 429, stub values).
+
+## Server
+$ cd server && npx vitest run --reporter=verbose tests/unit/rate-limit.test.ts tests/api/login-rate-limit.api.test.ts
+
+ RUN  v2.1.9 <repo>/server
+
+ × tests/api/login-rate-limit.api.test.ts > POST /api/auth/login rate limit > TEST-121 the 11th attempt in 15 minutes is 429 even with the right password; another e-mail is unaffected; after the window it works (AC-86) 2744ms
+   → expected 200 to be 429 // Object.is equality
+ × tests/api/login-rate-limit.api.test.ts > POST /api/auth/login rate limit > TEST-122 successes count, an unknown e-mail is limited the same way, 400s are not counted (AC-86, BR-24) 494ms
+   → expected 200 to be 429 // Object.is equality
+ × tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > allows 10 hits per 15 minutes; the 11th is refused until the oldest hit leaves
+   → expected { allowed: true } to deeply equal { allowed: false, …(1) }
+ × tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > reports the full window when all hits are at the same moment
+   → expected { allowed: true } to deeply equal { allowed: false, …(1) }
+ × tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > keeps every key independent
+   → expected true to be false // Object.is equality
+ × tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > removes expired keys once the store passes its size limit
+   → expected +0 to be 4 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/api/login-rate-limit.api.test.ts > POST /api/auth/login rate limit > TEST-121 the 11th attempt in 15 minutes is 429 even with the right password; another e-mail is unaffected; after the window it works (AC-86)
+AssertionError: expected 200 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 200
+
+ ❯ tests/api/login-rate-limit.api.test.ts:30:28
+     28|     }
+     29|     const blocked = await login(a.email, PASSWORD);
+     30|     expect(blocked.status).toBe(429);
+       |                            ^
+     31|     expect(blocked.body).toEqual(LIMITED);
+     32|     const retry = Number(blocked.headers["retry-after"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/api/login-rate-limit.api.test.ts > POST /api/auth/login rate limit > TEST-122 successes count, an unknown e-mail is limited the same way, 400s are not counted (AC-86, BR-24)
+AssertionError: expected 200 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 200
+
+ ❯ tests/api/login-rate-limit.api.test.ts:46:26
+     44|     for (let i = 0; i < 10; i++) expect((await login(c.email, PASSWORD…
+     45|     const known = await login(c.email, PASSWORD);
+     46|     expect(known.status).toBe(429);
+       |                          ^
+     47| 
+     48|     const nobody = `nobody-${c.user.id}@moneylog.test`;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > allows 10 hits per 15 minutes; the 11th is refused until the oldest hit leaves
+AssertionError: expected { allowed: true } to deeply equal { allowed: false, …(1) }
+
+- Expected
++ Received
+
+  Object {
+-   "allowed": false,
+-   "retryAfterSeconds": 890,
++   "allowed": true,
+  }
+
+ ❯ tests/unit/rate-limit.test.ts:16:33
+     14|     }
+     15|     t = 10_000;
+     16|     expect(lim.hit("a@x.test")).toEqual({ allowed: false, retryAfterSe…
+       |                                 ^
+     17|     t = WINDOW - 1;
+     18|     expect(lim.hit("a@x.test").allowed).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > reports the full window when all hits are at the same moment
+AssertionError: expected { allowed: true } to deeply equal { allowed: false, …(1) }
+
+- Expected
++ Received
+
+  Object {
+-   "allowed": false,
+-   "retryAfterSeconds": 900,
++   "allowed": true,
+  }
+
+ ❯ tests/unit/rate-limit.test.ts:28:26
+     26|     const lim = createRateLimiter({ max: 10, windowMs: WINDOW, now: ()…
+     27|     for (let i = 0; i < 10; i++) lim.hit("k");
+     28|     expect(lim.hit("k")).toEqual({ allowed: false, retryAfterSeconds: …
+       |                          ^
+     29|   });
+     30| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > keeps every key independent
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/unit/rate-limit.test.ts:34:34
+     32|     const lim = createRateLimiter({ max: 10, windowMs: WINDOW, now: ()…
+     33|     for (let i = 0; i < 10; i++) lim.hit("a");
+     34|     expect(lim.hit("a").allowed).toBe(false);
+       |                                  ^
+     35|     expect(lim.hit("b")).toEqual({ allowed: true });
+     36|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > removes expired keys once the store passes its size limit
+AssertionError: expected +0 to be 4 // Object.is equality
+
+- Expected
++ Received
+
+- 4
++ 0
+
+ ❯ tests/unit/rate-limit.test.ts:42:24
+     40|     const lim = createRateLimiter({ max: 10, windowMs: WINDOW, now: ()…
+     41|     for (const k of ["a", "b", "c", "d"]) lim.hit(k);
+     42|     expect(lim.size()).toBe(4);
+       |                        ^
+     43|     t = WINDOW + 1;
+     44|     lim.hit("e");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+ Test Files  2 failed (2)
+      Tests  6 failed (6)
+   Start at  20:55:04
+   Duration  15.55s (transform 243ms, setup 0ms, collect 739ms, tests 3.25s, environment 0ms, prepare 287ms)
+
+
