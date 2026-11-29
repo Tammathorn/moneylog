@@ -209,24 +209,44 @@ for (const screen of SCREENS) {
   });
 }
 
-// N-5, found by manual inspection (axe does not report it): the unselected favourite star is a control icon (WCAG 1.4.11).
-test("TEST-128 the unselected favourite star has at least 3:1 contrast (AC-88, N-5)", async ({ page }) => {
-  await show(page, SCREENS.find((s) => s.name === "History")!, 390);
-  const ratio = await page.getByRole("button", { name: "Mark as favourite" }).first().evaluate((star) => {
-    const parts = (colour: string) => colour.match(/[\d.]+/g)!.map(Number);
-    const luminance = (rgb: number[]) => {
-      const [r, g, b] = rgb.slice(0, 3).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    let background = [255, 255, 255];
-    for (let node: Element | null = star; node; node = node.parentElement) {
-      const c = parts(getComputedStyle(node).backgroundColor);
-      if (c.length === 3 || c[3] > 0) { background = c; break; }
+// N-5, found by manual inspection (axe does not report it): the favourite star is a control icon (WCAG 1.4.11).
+// Ratio of the star's colour to the first painted background behind it.
+const contrast = (star: Locator) => star.evaluate((element) => {
+  const parts = (colour: string) => colour.match(/[\d.]+/g)!.map(Number);
+  const luminance = (rgb: number[]) => {
+    const [r, g, b] = rgb.slice(0, 3).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  let background = [255, 255, 255];
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    const c = parts(getComputedStyle(node).backgroundColor);
+    if (c.length === 3 || c[3] > 0) { background = c; break; }
+  }
+  const [low, high] = [luminance(parts(getComputedStyle(element).color)), luminance(background)].sort((x, y) => x - y);
+  return (high + 0.05) / (low + 0.05);
+});
+
+test("TEST-128 the favourite star has at least 3:1 contrast, unselected and selected (AC-88, N-5)", async ({ page }) => {
+  const { api } = await session(USER);
+  const favourite = async (isFavourite: boolean) =>
+    expect((await api.put(`/api/transactions/${created[0]}/favourite`, { ...WRITE, data: { isFavourite } })).status()).toBe(200);
+  await favourite(true);
+  try {
+    await show(page, SCREENS.find((s) => s.name === "History")!, 390);
+    for (const name of ["Mark as favourite", "Remove from favourites"]) {
+      const star = page.getByRole("button", { name }).first();
+      for (const state of ["at rest", "hovered", "focused"]) {
+        await page.mouse.move(0, 0);
+        if (state === "hovered") await star.hover();
+        if (state === "focused") await star.focus();
+        const ratio = await contrast(star);
+        console.log(`NOTE TEST-128 star "${name}" ${state}: ${ratio.toFixed(2)}:1`);
+        expect.soft(ratio, `"${name}" ${state}: ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+      }
     }
-    const [low, high] = [luminance(parts(getComputedStyle(star).color)), luminance(background)].sort((x, y) => x - y);
-    return (high + 0.05) / (low + 0.05);
-  });
-  expect(ratio, `unselected star contrast ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+  } finally {
+    await favourite(false); // other checks expect no favourites
+  }
 });
 
 // Keyboard only: Tab to the control, then type or press Enter. No mouse, no fill(), no selectOption().
