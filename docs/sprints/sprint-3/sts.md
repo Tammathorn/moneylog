@@ -16,6 +16,8 @@ Version 1.2 (2026-11-29). Levels as in Sprint 2. Implemented in D2: F-16 FR-22.
 
 Test design before any user-interface change. Measurement rules N-1 – N-4 are in `F-17-hardening.md`. The checks are written to fail on every page that does not meet NFR-11.
 
+RED (2026-11-29, `68c240d`, `tdd-nfr11-red.txt`): 38 passed, 3 failed (TEST-127 on three pages at 390 px). TEST-128 and TEST-129 passed on the unchanged user interface. Fixes pending.
+
 | Test | AC | Lvl | Precondition / input | Action | Expected result | File |
 |---|---|---|---|---|---|---|
 | TEST-127 | AC-88, NFR-11 | E | seeded users; bob with income, a split card purchase, a loan and a borrowing (removed afterwards) | open every page of N-1 at 390, 834 and 1280 px | no sideways page scroll; every key control visible inside the width | e2e/nfr11.spec.ts |
