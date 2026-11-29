@@ -1,6 +1,6 @@
 # Sprint 3 — Software Test Specification (progress)
 
-Version 1.4 (2026-11-29). Levels as in Sprint 2. Implemented in D2: F-16 FR-22.
+Version 1.5 (2026-11-29). Levels as in Sprint 2. Implemented in D2: F-16 FR-22.
 
 | Test | AC | Lvl | Precondition / input | Action | Expected result | File |
 |---|---|---|---|---|---|---|
@@ -35,3 +35,4 @@ Still to add: Reports, the new Administrator user form and the account delete co
 | 1.2 | 2026-11-29 | NFR-11 test design TEST-127 – TEST-129 (#73), before the checks. |
 | 1.3 | 2026-11-29 | TEST-128 extended with the favourite-star contrast check (N-5), before the style fixes. |
 | 1.4 | 2026-11-29 | TEST-128 star-contrast check extended to the selected state (N-5), before the colour fix. |
+| 1.5 | 2026-11-29 | Note on 1.4: The selected-state criterion (N-5) and its TEST-128 extension were added in commit `33cfbc8` together with the RED record; the test design for this extension was not committed separately, and the RED run was made before that commit. The failing run is preserved in `tdd-nfr11-red-star-selected.txt`. |

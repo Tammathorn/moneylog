@@ -1,6 +1,6 @@
 # F-17 Product hardening
 
-Contract version 1.3 (2026-11-29; NFR-11 measurement added) · Planned for Deliverable 3 · NFR-10, NFR-11, NFR-12
+Contract version 1.4 (2026-11-29; NFR-11 measurement added) · Planned for Deliverable 3 · NFR-10, NFR-11, NFR-12
 
 | Requirement | Design | Acceptance criterion (planned) | Verification |
 |---|---|---|---|
@@ -26,3 +26,9 @@ These fix how AC-88 and the SRS target of NFR-11 are measured. The criteria are 
 **NFR-11 status after the style fix (`a123373`, 2026-11-29):** the checks pass on the pages of N-1 (42 passed, `tdd-nfr11-green.txt`). At 390 px the tables on Accounts, Loans and Users scroll inside their cards (N-2); the unselected favourite star is 3.6:1. Not yet verified: Reports, the new Administrator user form and the account delete confirmation (after they reach `staging`). NFR-11 is not closed until then.
 
 **Selected favourite star (2026-11-29):** `#d29b00` (2.49:1) changed to `#a87b00` (3.82:1 on white, also hovered and focused); the unselected star stays 3.66:1. Client 27 and end-to-end 51 passed (`tdd-nfr11-green-star.txt`). The open pages listed above are still to be verified.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 1.4 | 2026-11-29 | The selected-state criterion (N-5) and its TEST-128 extension were added in commit `33cfbc8` together with the RED record; the test design for this extension was not committed separately, and the RED run was made before that commit. The failing run is preserved in `tdd-nfr11-red-star-selected.txt`. |
