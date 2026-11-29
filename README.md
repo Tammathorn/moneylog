@@ -69,6 +69,24 @@ npm run dev --prefix client               # UI on http://localhost:5173
 
 The admin uses `ADMIN_PASSWORD`, and the demo users use `DEMO_USER_PASSWORD`. No real password is stored in Git. Deployment to GCP: `docs/labs/lab-05/deployment.md`.
 
+### Performance check
+
+For NFR-10, set `DATABASE_URL`, `PERF_EMAIL` and `PERF_PASSWORD` to an isolated local/test PostgreSQL database and a synthetic `@moneylog.test` account. Apply migrations first. The dedicated `db:seed:perf` command replaces only that marked synthetic account and refuses non-loopback or non-test database names. Start the API against the same local database, then run:
+
+```bash
+npm run db:seed:perf --prefix server
+python scripts/perf_smoke.py
+```
+
+After the final deployment, the Cloud Run smoke command is (with `CLOUD_RUN_URL`, `PERF_EMAIL` and `PERF_PASSWORD` set for an approved synthetic account that already has 2,000 test transactions):
+
+```powershell
+$env:PERF_BASE_URL = $CLOUD_RUN_URL
+python scripts/perf_smoke.py --allow-cloud-run
+```
+
+Never run `db:seed:perf` against Cloud Run or a production database.
+
 ## Tests
 
 ```bash
