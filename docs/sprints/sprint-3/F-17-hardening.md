@@ -1,6 +1,7 @@
 # F-17 Product hardening
 
-Contract version 1.0 (2026-11-26) · Planned for Deliverable 3 · NFR-10, NFR-11, NFR-12
+Contract version 1.2 (2026-11-29) · Planned for Deliverable 3 · NFR-10, NFR-11, NFR-12
+Status: **NFR-12 implemented and tested (Final, Issue #71, branch `final/71-nfr12`)**: AC-86 by TEST-120 – TEST-122, evidence `tdd-nfr12-red.txt`, `tdd-nfr12-green.txt`. NFR-10, NFR-11: planned.
 
 | Requirement | Design | Acceptance criterion (planned) | Verification |
 |---|---|---|---|
@@ -44,3 +45,4 @@ Order in `POST /api/auth/login`:
 |---|---|---|
 | 1.0 | 2026-11-26 | First contract (planned for D3). |
 | 1.1 | 2026-11-29 | NFR-12 clarified before implementation (Issue #71): order of checks, key = e-mail only (why), 400 and refused attempts not counted, message text, `Retry-After` value, memory store and known limits. |
+| 1.2 | 2026-11-29 | NFR-12 implemented (Issue #71); status line added. No rule changed. |
