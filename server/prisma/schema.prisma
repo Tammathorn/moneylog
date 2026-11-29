@@ -41,6 +41,7 @@ model User {
   role         Role
   passwordHash String
   isActive     Boolean            @default(true)
+  mustChangePassword Boolean      @default(false) // F-16 FR-21: temporary password not changed yet
   createdAt    DateTime           @default(now())
   sessions     Session[]
   accounts     Account[]

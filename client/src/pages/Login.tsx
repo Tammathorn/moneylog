@@ -24,7 +24,7 @@ export function Login() {
       navigate(user.role === "ADMIN" ? "/admin/users" : "/");
     } catch (err) {
       if (err instanceof ApiError && err.status === 400) setFields(err.fields);
-      else setError(err instanceof ApiError && err.status === 401 ? err.message : GENERIC);
+      else setError(err instanceof ApiError && (err.status === 401 || err.status === 429) ? err.message : GENERIC); // 429: NFR-12
     } finally {
       setBusy(false);
     }
