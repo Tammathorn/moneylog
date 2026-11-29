@@ -1,7 +1,7 @@
 # F-16 Account credentials administration
 
-Contract version 1.0 (2026-11-26) · Issue #44 · Branch `feature/44-sprint-3`
-Status: **FR-22 change own password implemented in Sprint 3 progress (D2)**; FR-21 contract ready, implementation planned for D3.
+Contract version 1.2 (2026-11-29) · Issue #44 (FR-22), Issue #69 (FR-21) · Branches `feature/44-sprint-3`, `final/69-fr21`
+Status: **FR-22 change own password implemented in Sprint 3 progress (D2)**; **FR-21 create user implemented and tested (Final, Issue #69)** — evidence `tdd-fr21-red.txt`, `tdd-fr21-green.txt`.
 
 ## 1. Purpose and linked requirements
 
@@ -110,7 +110,7 @@ get false, so nothing changes for them).
 | AC-78 | A new password of 11 or 129 characters, or equal to the current one → 400 `fields.newPassword`; 12 and 128 characters are accepted. | Implemented |
 | AC-79 | Anonymous → 401; the route changes only the caller's own password (an Administrator changing their password does not affect any user). | Implemented |
 | AC-80 | The page checks that both new-password fields match before sending, shows server field errors, and shows the success message. | Implemented |
-| AC-81 | (FR-21) An administrator creates a user; the temporary password is shown once; the new user must change it before any other page works. | Planned (D3) |
+| AC-81 | (FR-21) An administrator creates a user; the temporary password is shown once; the new user must change it before any other page works. | Implemented (TEST-107 – TEST-112) |
 
 ## 9. Test considerations
 
@@ -125,3 +125,4 @@ TEST-108 – TEST-111 (API `admin-create-user.api.test.ts`), TEST-112 (UI `Admin
 |---|---|---|
 | 1.0 | 2026-11-26 | First contract; FR-22 implemented, FR-21 planned. |
 | 1.1 | 2026-11-29 | FR-21 clarified before implementation (Issue #69): §2a rules and order, role User only, temporary-password generation, `PASSWORD_CHANGE_REQUIRED` gate and allowed routes, flag in the identity only while required, UI detail. |
+| 1.2 | 2026-11-29 | FR-21 implemented (Issue #69); AC-81 Implemented; status line updated. No rule changed. |
