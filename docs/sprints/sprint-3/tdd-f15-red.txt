@@ -1,0 +1,558 @@
+F-15 Monthly reports (#70) - RED: new tests (TEST-113..119) on the pre-change code
+Commit checked out: bcd2957689cff696b3aece9c60cd75705a432e51
+Uncommitted files at start:
+  ?? client/tests/Reports.test.tsx
+  ?? server/tests/api/reports.api.test.ts
+  ?? server/tests/unit/report.test.ts
+Versions: Node v24.14.0, npm 11.9.0, postgres (PostgreSQL) 16.14 (Debian 16.14-1.pgdg13+1)
+Database: local throw-away PostgreSQL; connection strings and test passwords replaced by [REDACTED]; local paths by <repo>.
+Summary:
+  npm test --prefix server -- --reporter=verbose tests/unit/report.test.ts tests/api/reports.api.test.ts  [2026-11-29 20:35:17 +0700] exit 1: Test Files  2 failed (2) | Tests  10 failed (10)
+  npm test --prefix client -- --reporter=verbose tests/Reports.test.tsx  [2026-11-29 20:35:36 +0700] exit 1: Test Files  1 failed (1) | Tests  4 failed (4)
+
+== npm test --prefix server -- --reporter=verbose tests/unit/report.test.ts tests/api/reports.api.test.ts
+
+> moneylog-server@0.1.0 test
+> vitest run --reporter=verbose tests/unit/report.test.ts tests/api/reports.api.test.ts
+
+
+ RUN  v2.1.9 <repo>/server
+
+ × tests/api/reports.api.test.ts > GET /api/reports/monthly figures > TEST-115 every month equals the summary for that range and the total is their sum (AC-82, AC-83)
+   → expected 404 to be 200 // Object.is equality
+ × tests/api/reports.api.test.ts > GET /api/reports/monthly figures > TEST-116 follows a corrected and then deleted transaction (AC-82, BR-13)
+   → expected 404 to be 200 // Object.is equality
+ × tests/api/reports.api.test.ts > GET /api/reports/monthly validation and access > TEST-117 refuses every year outside 2000 to this year (AC-84)
+   → expected 404 to be 400 // Object.is equality
+ × tests/api/reports.api.test.ts > GET /api/reports/monthly validation and access > TEST-118 needs a signed-in user and only ever counts the caller's own data (AC-84, BR-20, BR-21)
+   → expected 404 to be 401 // Object.is equality
+ × tests/unit/report.test.ts > TEST-113 monthlyReport figures (AC-82, BR-08) > has 12 months in order, each equal to the F-07 summary of its range
+   → src/domain/report.ts (monthlyReport) is not implemented: expected null not to be null
+ × tests/unit/report.test.ts > TEST-113 monthlyReport figures (AC-82, BR-08) > shows empty months as zero and totals the sum of the months
+   → src/domain/report.ts (monthlyReport) is not implemented: expected null not to be null
+ × tests/unit/report.test.ts > TEST-113 monthlyReport figures (AC-82, BR-08) > lists at most three expense categories, largest first, equal amounts by name
+   → src/domain/report.ts (monthlyReport) is not implemented: expected null not to be null
+ × tests/unit/report.test.ts > TEST-114 month and year boundaries (AC-83, AC-84) > counts each date in its calendar month and ignores the neighbouring years
+   → src/domain/report.ts (monthlyReport) is not implemented: expected null not to be null
+ × tests/unit/report.test.ts > TEST-114 month and year boundaries (AC-83, AC-84) > accepts 2000 up to this year in Asia/Bangkok and nothing else
+   → src/domain/report.ts (monthlyReport) is not implemented: expected null not to be null
+ × tests/unit/report.test.ts > TEST-114 month and year boundaries (AC-83, AC-84) > starts the new year at midnight in Bangkok (17:00 UTC)
+   → src/domain/report.ts (monthlyReport) is not implemented: expected null not to be null
+
+ Test Files  2 failed (2)
+      Tests  10 failed (10)
+   Start at  20:35:19
+   Duration  17.74s (transform 244ms, setup 0ms, collect 738ms, tests 4.82s, environment 0ms, prepare 246ms)
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/api/reports.api.test.ts > GET /api/reports/monthly figures > TEST-115 every month equals the summary for that range and the total is their sum (AC-82, AC-83)
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ report tests/api/reports.api.test.ts:19:22
+     17| const report = async (u: U, year: number) => {
+     18|   const res = await u.agent.get(`/api/reports/monthly?year=${year}`);
+     19|   expect(res.status).toBe(200);
+       |                      ^
+     20|   return res.body as { year: number; months: Month[]; total: { incomeS…
+     21| };
+ ❯ tests/api/reports.api.test.ts:37:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  tests/api/reports.api.test.ts > GET /api/reports/monthly figures > TEST-116 follows a corrected and then deleted transaction (AC-82, BR-13)
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ report tests/api/reports.api.test.ts:19:22
+     17| const report = async (u: U, year: number) => {
+     18|   const res = await u.agent.get(`/api/reports/monthly?year=${year}`);
+     19|   expect(res.status).toBe(200);
+       |                      ^
+     20|   return res.body as { year: number; months: Month[]; total: { incomeS…
+     21| };
+ ❯ tests/api/reports.api.test.ts:60:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  tests/api/reports.api.test.ts > GET /api/reports/monthly validation and access > TEST-117 refuses every year outside 2000 to this year (AC-84)
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ tests/api/reports.api.test.ts:79:29
+     77|     for (const q of bad) {
+     78|       const res = await a.agent.get(`/api/reports/monthly${q}`);
+     79|       expect(res.status, q).toBe(400);
+       |                             ^
+     80|       expect(res.body.error.code, q).toBe("VALIDATION_FAILED");
+     81|       expect(res.body.error.fields, q).toHaveProperty("year");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  tests/api/reports.api.test.ts > GET /api/reports/monthly validation and access > TEST-118 needs a signed-in user and only ever counts the caller's own data (AC-84, BR-20, BR-21)
+AssertionError: expected 404 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 404
+
+ ❯ tests/api/reports.api.test.ts:88:30
+     86|   it("TEST-118 needs a signed-in user and only ever counts the caller'…
+     87|     const anonymous = await request(app).get("/api/reports/monthly?yea…
+     88|     expect(anonymous.status).toBe(401);
+       |                              ^
+     89|     expect(anonymous.body.error.code).toBe("AUTH_REQUIRED");
+     90|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  tests/unit/report.test.ts > TEST-113 monthlyReport figures (AC-82, BR-08) > has 12 months in order, each equal to the F-07 summary of its range
+AssertionError: src/domain/report.ts (monthlyReport) is not implemented: expected null not to be null
+ ❯ load tests/unit/report.test.ts:7:78
+      5| async function load() {
+      6|   const mod = await import("../../src/domain/report.js").catch(() => n…
+      7|   expect(mod, "src/domain/report.ts (monthlyReport) is not implemented…
+       |                                                                              ^
+      8|   return mod!;
+      9| }
+ ❯ tests/unit/report.test.ts:41:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  tests/unit/report.test.ts > TEST-113 monthlyReport figures (AC-82, BR-08) > shows empty months as zero and totals the sum of the months
+AssertionError: src/domain/report.ts (monthlyReport) is not implemented: expected null not to be null
+ ❯ load tests/unit/report.test.ts:7:78
+      5| async function load() {
+      6|   const mod = await import("../../src/domain/report.js").catch(() => n…
+      7|   expect(mod, "src/domain/report.ts (monthlyReport) is not implemented…
+       |                                                                              ^
+      8|   return mod!;
+      9| }
+ ❯ tests/unit/report.test.ts:55:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  tests/unit/report.test.ts > TEST-113 monthlyReport figures (AC-82, BR-08) > lists at most three expense categories, largest first, equal amounts by name
+AssertionError: src/domain/report.ts (monthlyReport) is not implemented: expected null not to be null
+ ❯ load tests/unit/report.test.ts:7:78
+      5| async function load() {
+      6|   const mod = await import("../../src/domain/report.js").catch(() => n…
+      7|   expect(mod, "src/domain/report.ts (monthlyReport) is not implemented…
+       |                                                                              ^
+      8|   return mod!;
+      9| }
+ ❯ tests/unit/report.test.ts:62:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  tests/unit/report.test.ts > TEST-114 month and year boundaries (AC-83, AC-84) > counts each date in its calendar month and ignores the neighbouring years
+AssertionError: src/domain/report.ts (monthlyReport) is not implemented: expected null not to be null
+ ❯ load tests/unit/report.test.ts:7:78
+      5| async function load() {
+      6|   const mod = await import("../../src/domain/report.js").catch(() => n…
+      7|   expect(mod, "src/domain/report.ts (monthlyReport) is not implemented…
+       |                                                                              ^
+      8|   return mod!;
+      9| }
+ ❯ tests/unit/report.test.ts:73:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  tests/unit/report.test.ts > TEST-114 month and year boundaries (AC-83, AC-84) > accepts 2000 up to this year in Asia/Bangkok and nothing else
+AssertionError: src/domain/report.ts (monthlyReport) is not implemented: expected null not to be null
+ ❯ load tests/unit/report.test.ts:7:78
+      5| async function load() {
+      6|   const mod = await import("../../src/domain/report.js").catch(() => n…
+      7|   expect(mod, "src/domain/report.ts (monthlyReport) is not implemented…
+       |                                                                              ^
+      8|   return mod!;
+      9| }
+ ❯ tests/unit/report.test.ts:83:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  tests/unit/report.test.ts > TEST-114 month and year boundaries (AC-83, AC-84) > starts the new year at midnight in Bangkok (17:00 UTC)
+AssertionError: src/domain/report.ts (monthlyReport) is not implemented: expected null not to be null
+ ❯ load tests/unit/report.test.ts:7:78
+      5| async function load() {
+      6|   const mod = await import("../../src/domain/report.js").catch(() => n…
+      7|   expect(mod, "src/domain/report.ts (monthlyReport) is not implemented…
+       |                                                                              ^
+      8|   return mod!;
+      9| }
+ ❯ tests/unit/report.test.ts:93:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+exit code: 1
+
+== npm test --prefix client -- --reporter=verbose tests/Reports.test.tsx
+
+> moneylog-client@0.1.0 test
+> vitest run --reporter=verbose tests/Reports.test.tsx
+
+
+ RUN  v2.1.9 <repo>/client
+
+ × tests/Reports.test.tsx > TEST-119 monthly reports page (AC-82, AC-85) > shows this year's 12 months and total, with bars for the expenses 1045ms
+   → Unable to find role="heading" and name "Reports"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+ × tests/Reports.test.tsx > TEST-119 monthly reports page (AC-82, AC-85) > loads the chosen year and opens History filtered to the pressed month 1009ms
+   → Unable to find role="table" and name "Monthly report"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+ × tests/Reports.test.tsx > TEST-119 monthly reports page (AC-82, AC-85) > shows the server's error 1023ms
+   → Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+ × tests/Reports.test.tsx > TEST-119 monthly reports page (AC-82, AC-85) > is not offered to an administrator 1015ms
+   → Unable to find an element with the text: This page is not available for your role.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  20:35:38
+   Duration  7.24s (transform 223ms, setup 511ms, collect 517ms, tests 4.09s, environment 1.48s, prepare 266ms)
+
+stderr | tests/Reports.test.tsx > TEST-119 monthly reports page (AC-82, AC-85) > shows this year's 12 months and total, with bars for the expenses
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/Reports.test.tsx > TEST-119 monthly reports page (AC-82, AC-85) > shows this year's 12 months and total, with bars for the expenses
+TestingLibraryElementError: Unable to find role="heading" and name "Reports"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/Reports.test.tsx:37:25
+     35|     mockApi(routes);
+     36|     renderApp("/reports");
+     37|     expect(await screen.findByRole("heading", { name: "Reports" })).to…
+       |                         ^
+     38|     const table = await screen.findByRole("table", { name: "Monthly re…
+     39|     expect(urls("/api/reports/monthly")).toEqual([`/api/reports/monthl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/Reports.test.tsx > TEST-119 monthly reports page (AC-82, AC-85) > loads the chosen year and opens History filtered to the pressed month
+TestingLibraryElementError: Unable to find role="table" and name "Monthly report"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/Reports.test.tsx:63:18
+     61|     mockApi(routes);
+     62|     renderApp("/reports");
+     63|     await screen.findByRole("table", { name: "Monthly report" });
+       |                  ^
+     64|     const years = within(screen.getByLabelText("Year")).getAllByRole("…
+     65|     expect(years[0]).toBe(String(thisYear));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/Reports.test.tsx > TEST-119 monthly reports page (AC-82, AC-85) > shows the server's error
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/Reports.test.tsx:80:25
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/Reports.test.tsx > TEST-119 monthly reports page (AC-82, AC-85) > is not offered to an administrator
+TestingLibraryElementError: Unable to find an element with the text: This page is not available for your role.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/Reports.test.tsx:87:25
+     85|     mockApi({ "GET /api/auth/me": { status: 200, body: { user: ADMIN }…
+     86|     renderApp("/reports");
+     87|     expect(await screen.findByText("This page is not available for you…
+       |                         ^
+     88|     expect(screen.queryByRole("link", { name: "Reports" })).not.toBeIn…
+     89|     expect(urls("/api/reports")).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+exit code: 1
