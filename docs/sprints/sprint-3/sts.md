@@ -16,7 +16,9 @@ Version 1.3 (2026-11-29). Levels as in Sprint 2. Implemented in D2: F-16 FR-22.
 
 Test design before any user-interface change. Measurement rules N-1 – N-4 are in `F-17-hardening.md`. The checks are written to fail on every page that does not meet NFR-11.
 
-RED (2026-11-29, `68c240d`, `tdd-nfr11-red.txt`): 38 passed, 3 failed (TEST-127 on three pages at 390 px). TEST-128 and TEST-129 passed on the unchanged user interface. Fixes pending.
+RED (2026-11-29, `68c240d`, `tdd-nfr11-red.txt`): 38 passed, 3 failed (TEST-127 on three pages at 390 px). TEST-128 and TEST-129 passed on the unchanged user interface. The star-contrast check added to TEST-128 failed at 2.50:1 (`tdd-nfr11-red-star.txt`).
+GREEN (2026-11-29, `a123373`): 42 passed (`tdd-nfr11-green.txt`). Full run: server 219, client 27, end-to-end 51 passed, 0 failed, 0 skipped (`tdd-nfr11-full.txt`).
+Still to add: Reports, the new Administrator user form and the account delete confirmation, once they are on `staging`.
 
 | Test | AC | Lvl | Precondition / input | Action | Expected result | File |
 |---|---|---|---|---|---|---|
