@@ -18,6 +18,7 @@ Test design before any user-interface change. Measurement rules N-1 – N-4 are 
 
 RED (2026-11-29, `68c240d`, `tdd-nfr11-red.txt`): 38 passed, 3 failed (TEST-127 on three pages at 390 px). TEST-128 and TEST-129 passed on the unchanged user interface. The star-contrast check added to TEST-128 failed at 2.50:1 (`tdd-nfr11-red-star.txt`).
 GREEN (2026-11-29, `a123373`): 42 passed (`tdd-nfr11-green.txt`). Full run: server 219, client 27, end-to-end 51 passed, 0 failed, 0 skipped (`tdd-nfr11-full.txt`).
+Selected star (2026-11-29): RED on `33cfbc8`'s check, 2.49:1 (`tdd-nfr11-red-star-selected.txt`); GREEN with the colour fix, selected 3.82:1 and unselected 3.66:1; client 27 and end-to-end 51 passed, 0 failed, 0 skipped (`tdd-nfr11-green-star.txt`).
 Still to add: Reports, the new Administrator user form and the account delete confirmation, once they are on `staging`.
 
 | Test | AC | Lvl | Precondition / input | Action | Expected result | File |
