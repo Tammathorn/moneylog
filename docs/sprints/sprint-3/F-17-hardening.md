@@ -1,7 +1,7 @@
 # F-17 Product hardening
 
 Contract version 1.3 (2026-11-29) · Planned for Deliverable 3 · NFR-10, NFR-11, NFR-12
-Status: **NFR-12 implemented and tested (Final, Issue #71, branch `final/71-nfr12`)**: AC-86 by TEST-120 – TEST-122, evidence `tdd-nfr12-red.txt`, `tdd-nfr12-green.txt`. NFR-10, NFR-11: planned.
+Status: **NFR-12 implemented and tested (Final, Issue #71, branch `final/71-nfr12`)**: AC-86 by TEST-120 – TEST-122 and TEST-130 (sign-in page message), evidence `tdd-nfr12-red.txt`, `tdd-nfr12-green.txt`. NFR-10, NFR-11: planned.
 
 | Requirement | Design | Acceptance criterion (planned) | Verification |
 |---|---|---|---|
