@@ -147,3 +147,47 @@ AssertionError: expected +0 to be 4 // Object.is equality
    Duration  15.55s (transform 243ms, setup 0ms, collect 739ms, tests 3.25s, environment 0ms, prepare 287ms)
 
 
+
+# --- TEST-130 RED (PM decision, contract v1.3) - 2026-11-29 21:13 ICT. Login.tsx unchanged; expected: the alert shows the generic error, not the 429 text.
+## Client
+$ cd client && npx vitest run --reporter=verbose tests/LoginRateLimit.test.tsx
+
+ RUN  v2.1.9 <repo>/client
+
+stderr | tests/LoginRateLimit.test.tsx > TEST-130 sign-in form after too many attempts (AC-86, BR-24) > shows the server's 429 message, the same for a known and an unknown e-mail, and stays on the form
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ × tests/LoginRateLimit.test.tsx > TEST-130 sign-in form after too many attempts (AC-86, BR-24) > shows the server's 429 message, the same for a known and an unknown e-mail, and stays on the form 841ms
+   → expect(element).toHaveTextContent()
+
+Expected element to have text content:
+  Too many sign-in attempts. Please try again later.
+Received:
+  Something went wrong. Please try again.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/LoginRateLimit.test.tsx > TEST-130 sign-in form after too many attempts (AC-86, BR-24) > shows the server's 429 message, the same for a known and an unknown e-mail, and stays on the form
+Error: expect(element).toHaveTextContent()
+
+Expected element to have text content:
+  Too many sign-in attempts. Please try again later.
+Received:
+  Something went wrong. Please try again.
+ ❯ tests/LoginRateLimit.test.tsx:25:21
+     23|       await userEvent.click(screen.getByRole("button", { name: "Sign i…
+     24|       const alert = await screen.findByRole("alert");
+     25|       expect(alert).toHaveTextContent(LIMITED);
+       |                     ^
+     26|       expect(alert.textContent).not.toContain(email);
+     27|       shown.push(alert.textContent ?? "");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  21:13:38
+   Duration  3.68s (transform 225ms, setup 382ms, collect 535ms, tests 842ms, environment 1.28s, prepare 254ms)
+
+
