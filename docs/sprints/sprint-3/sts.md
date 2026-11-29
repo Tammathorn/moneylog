@@ -1,6 +1,6 @@
 # Sprint 3 — Software Test Specification (progress)
 
-Version 1.2 (2026-11-29). Levels as in Sprint 2. Implemented in D2: F-16 FR-22.
+Version 1.3 (2026-11-29). Levels as in Sprint 2. Implemented in D2: F-16 FR-22.
 
 | Test | AC | Lvl | Precondition / input | Action | Expected result | File |
 |---|---|---|---|---|---|---|
@@ -20,8 +20,8 @@ RED (2026-11-29, `68c240d`, `tdd-nfr11-red.txt`): 38 passed, 3 failed (TEST-127 
 
 | Test | AC | Lvl | Precondition / input | Action | Expected result | File |
 |---|---|---|---|---|---|---|
-| TEST-127 | AC-88, NFR-11 | E | seeded users; bob with income, a split card purchase, a loan and a borrowing (removed afterwards) | open every page of N-1 at 390, 834 and 1280 px | no sideways page scroll; every key control visible inside the width | e2e/nfr11.spec.ts |
-| TEST-128 | AC-88, NFR-11 | E | as TEST-127 | run axe (WCAG 2.0/2.1 A, AA) on every page at the three widths | no serious or critical finding | e2e/nfr11.spec.ts |
+| TEST-127 | AC-88, NFR-11 | E | seeded users; bob with income, a split card purchase, a loan and a borrowing (removed afterwards) | open every page of N-1 at 390, 834 and 1280 px | no sideways page scroll (a wide table may scroll inside its own card, N-2); every key control visible inside the width | e2e/nfr11.spec.ts |
+| TEST-128 | AC-88, NFR-11 | E | as TEST-127 | run axe (WCAG 2.0/2.1 A, AA) on every page at the three widths | no serious or critical finding. Added after the first run (N-5, manual finding): the unselected favourite star on History has at least 3:1 contrast | e2e/nfr11.spec.ts |
 | TEST-129 | AC-88, NFR-11 | E | as TEST-127; a temporary account for the journey (removed afterwards) | Tab through every page; do the main journey with the keyboard only at 390 and 1280 px | every control receives focus; the journey completes | e2e/nfr11.spec.ts |
 
 
@@ -30,3 +30,4 @@ RED (2026-11-29, `68c240d`, `tdd-nfr11-red.txt`): 38 passed, 3 failed (TEST-127 
 | 1.0 | 2026-11-26 | Test design before implementation of FR-22. |
 | 1.1 | 2026-11-26 | Added TEST-100 (E2E) after implementation. |
 | 1.2 | 2026-11-29 | NFR-11 test design TEST-127 – TEST-129 (#73), before the checks. |
+| 1.3 | 2026-11-29 | TEST-128 extended with the favourite-star contrast check (N-5), before the style fixes. |

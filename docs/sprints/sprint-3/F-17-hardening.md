@@ -1,6 +1,6 @@
 # F-17 Product hardening
 
-Contract version 1.1 (2026-11-29; NFR-11 measurement added) · Planned for Deliverable 3 · NFR-10, NFR-11, NFR-12
+Contract version 1.2 (2026-11-29; NFR-11 measurement added) · Planned for Deliverable 3 · NFR-10, NFR-11, NFR-12
 
 | Requirement | Design | Acceptance criterion (planned) | Verification |
 |---|---|---|---|
@@ -19,5 +19,6 @@ These fix how AC-88 and the SRS target of NFR-11 are measured. The criteria are 
 | N-2 | Widths | 390, 834 and 1280 px (SRS NFR-11). The page itself must not scroll sideways at any of them (AC-88 names 390 px). A wide data table may scroll inside its own card (Issue #60). Each key control of the page must be visible inside the screen width after scrolling to it. |
 | N-3 | axe | axe-core rules tagged WCAG 2.0 and 2.1, levels A and AA (includes text contrast 4.5:1). A finding of impact **serious** or **critical** fails; lower impacts are listed in the output. |
 | N-4 | Keyboard | Every visible, enabled control of each page receives focus with the Tab key, and the main journey (sign in, create an account, set its opening balance, record a split payment, view it, delete it, sign out) completes with the keyboard only, at 390 and 1280 px. |
+| N-5 | Non-text contrast (version 1.2) | Found by manual inspection after the first run, not by axe: the unselected favourite star is a control icon and needs 3:1 against its background (WCAG 2.1, 1.4.11). Checked by computing the colour ratio in the browser. |
 
 **NFR-11 status (2026-11-29):** checks written (`e2e/nfr11.spec.ts`), not yet met. First run on the unchanged user interface (`68c240d`, `tdd-nfr11-red.txt`): 38 passed, 3 failed — sideways page scroll at 390 px on Accounts with the forms open, Loans and Users. No serious or critical axe finding and no keyboard finding on the pages of N-1. New development dependency, tests only: `@axe-core/playwright` 4.12.1 (root `package.json`).
