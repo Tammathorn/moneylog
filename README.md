@@ -78,10 +78,10 @@ npm run db:seed:perf --prefix server
 python scripts/perf_smoke.py
 ```
 
-After the final deployment, the Cloud Run smoke command is (with `CLOUD_RUN_URL`, `PERF_EMAIL` and `PERF_PASSWORD` set for an approved synthetic account that already has 2,000 test transactions):
+After the final deployment, set `PERF_BASE_URL` to the Cloud Run URL, and set `PERF_EMAIL` and `PERF_PASSWORD` for an approved synthetic account that already has 2,000 test transactions:
 
 ```powershell
-$env:PERF_BASE_URL = $CLOUD_RUN_URL
+$env:PERF_BASE_URL = "https://<Cloud Run service>.run.app"
 python scripts/perf_smoke.py --allow-cloud-run
 ```
 

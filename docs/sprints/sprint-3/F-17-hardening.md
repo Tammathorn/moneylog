@@ -13,9 +13,9 @@ Contract version 1.0 (2026-11-26) · Planned for Deliverable 3 · NFR-10, NFR-11
 
 Local reference-laptop measurement (2026-11-29): 50 requests each; `/api/summary` p95 62.33 ms and `/api/transactions` p95 38.60 ms, both below the 500 ms target. Full machine and PostgreSQL versions are in `docs/sprints/sprint-3/nfr10-local.txt`. The scripts are `server/scripts/seed-perf.ts` (local/test data only) and `scripts/perf_smoke.py`.
 
-After the final Cloud Run deployment, run the smoke script against the approved synthetic account with 2,000 test transactions (set `CLOUD_RUN_URL`, `PERF_EMAIL` and `PERF_PASSWORD` in the shell first; never run the generator remotely):
+After the final Cloud Run deployment, run the smoke script against the approved synthetic account with 2,000 test transactions (set `PERF_BASE_URL` to the Cloud Run URL and set `PERF_EMAIL` and `PERF_PASSWORD` in the shell first; never run the generator remotely):
 
 ```powershell
-$env:PERF_BASE_URL = $CLOUD_RUN_URL
+$env:PERF_BASE_URL = "https://<Cloud Run service>.run.app"
 python scripts/perf_smoke.py --allow-cloud-run
 ```
