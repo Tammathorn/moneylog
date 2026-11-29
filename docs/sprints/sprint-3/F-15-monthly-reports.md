@@ -20,7 +20,7 @@ are the same line sums as the F-07 summary for that month's range, so a month's 
 User only (Admin 403). Page `client/src/pages/Reports.tsx` with a table and a simple bar per month.
 No migration.
 
-## 4. Acceptance criteria (planned)
+## 4. Acceptance criteria
 
 | AC | Given / When / Then |
 |---|---|
@@ -29,7 +29,7 @@ No migration.
 | AC-84 | `year=1999`, `year=abc`, a future year → 400; Admin → 403; another user's data never counted. |
 | AC-85 | Clicking a month opens History with that month's from/to filter. |
 
-Tests planned: unit `monthlyReport()`; API report vs summary per month; UI table.
+Tests: unit `monthlyReport()`; API report vs summary per month; UI table.
 Test design: `sts.md`, F-15 section (TEST-113 – TEST-119).
 
 ## 5. Clarifications (version 1.1, before implementation)
@@ -50,4 +50,4 @@ These fix details that version 1.0 left open. No acceptance criterion changes.
 |---|---|---|
 | 1.0 | 2026-11-26 | Contract before implementation. |
 | 1.1 | 2026-11-29 | Clarifications C-1 – C-5 and test IDs, before implementation (#70). |
-| 1.2 | 2026-11-29 | Status note: implemented in `e18a35e`; TEST-113 – TEST-119 pass (`tdd-f15-green.txt`). Contract text unchanged. |
+| 1.2 | 2026-11-29 | Status note: implemented in `e18a35e`; TEST-113 – TEST-119 pass (`tdd-f15-green.txt`). “Planned” labels removed; rules and criteria unchanged. |
