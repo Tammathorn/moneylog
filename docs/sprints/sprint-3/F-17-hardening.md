@@ -8,3 +8,39 @@ Contract version 1.0 (2026-11-26) · Planned for Deliverable 3 · NFR-10, NFR-11
 | NFR-10 performance | Seed script with 2,000 transactions for one user; `deploy/perf_smoke.py` sends 50 requests each to `/api/summary` and `/api/transactions` and reports p95. Index (userId, date) exists. | AC-87: p95 < 500 ms on the reference laptop and recorded for Cloud Run. | Script output in test results |
 | NFR-11 responsive and accessible | Playwright screenshots of every page at 390, 834 and 1280 px; axe-core check for contrast and labels; keyboard-only run of the journey. | AC-88: no horizontal scroll at 390 px, no axe "serious" violations, journey completes by keyboard. | E2E + checklist |
 | Regression | All Sprint 1–3 tests in CI on every PR and release. | AC-89: release commit green. | CI |
+
+## NFR-12 rules (clarified in v1.1, Issue #71)
+
+Order in `POST /api/auth/login`:
+
+1. Shape check (400 `VALIDATION_FAILED`, unchanged). A 400 is **not** counted: it never checks a password.
+2. **Limit check** on the key = the trimmed, lower-cased e-mail. If the key already has 10 attempts
+   in the last 15 minutes → 429 `TOO_MANY_ATTEMPTS` "Too many sign-in attempts. Please try again later.",
+   header `Retry-After` = whole seconds until the oldest of those attempts leaves the window (1–900).
+   No password is verified, no session is created. The refused attempt is **not** recorded, so the
+   limit is exactly 10 per sliding 15 minutes and sign-in works again once the window has moved on.
+3. The attempt is recorded, then the existing sign-in runs unchanged (BR-23, BR-24, constant-work
+   `verifyPassword`). Successful attempts count too and do not reset the window.
+
+- **Key: e-mail only, no client IP.** This is what NFR-12 and the contract say ("10 per e-mail"). It
+  stops password guessing against one account from any number of addresses, and needs no
+  `trust proxy` setting (`app.ts` unchanged). On Cloud Run the client IP would come from
+  `X-Forwarded-For`, which needs careful proxy configuration to be trusted.
+- **No account enumeration (BR-24, UAT-07):** the key does not depend on whether the account exists.
+  An unknown e-mail is limited the same way and gets the same 429 body.
+- **Store:** in memory, one `Map` per server process. Expired keys are removed when the map passes
+  1,000 keys. The count resets when an instance restarts.
+- **Known limits (accepted):** with Cloud Run max instances 2 the real limit is up to 10 per instance
+  (≤ 20 per 15 minutes). Someone who knows a user's e-mail can block that user's sign-in for up to
+  15 minutes (the cost of a per-e-mail limit). Spraying one password over many e-mails is not limited
+  per IP. A shared store (for example a database table) would remove the per-instance gap; it is
+  outside this contract.
+- The sign-in page is unchanged. It shows its generic error message for a 429; the contract does not
+  require a special text.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | 2026-11-26 | First contract (planned for D3). |
+| 1.1 | 2026-11-29 | NFR-12 clarified before implementation (Issue #71): order of checks, key = e-mail only (why), 400 and refused attempts not counted, message text, `Retry-After` value, memory store and known limits. |
