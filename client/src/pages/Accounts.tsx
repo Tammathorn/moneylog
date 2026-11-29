@@ -19,6 +19,7 @@ export function Accounts() {
   const [editing, setEditing] = useState<number | null>(null);
   const [renaming, setRenaming] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState<number | null>(null);
 
   useEffect(() => {
     api<{ accounts: Account[] }>("/accounts").then((r) => setAccounts(r.accounts), (e) => setError(e instanceof ApiError ? e.message : GENERIC));
@@ -85,7 +86,15 @@ export function Accounts() {
                       )}
                       {renaming !== a.id && <button type="button" className="link" onClick={() => setRenaming(a.id)} aria-label={`Rename ${a.name}`}>Rename</button>}
                       <button type="button" className="link" onClick={() => patch(a, { isActive: false })} aria-label={`Archive ${a.name}`}>Archive</button>
-                      {a.inUse === false && <button type="button" className="link danger" onClick={() => remove(a)} aria-label={`Delete ${a.name}`}>Delete</button>}
+                      {a.inUse === false && (confirmingDelete === a.id ? (
+                        <div className="confirm" role="group" aria-label={`Confirm delete ${a.name}`}>
+                          <p>Delete {a.name}? This cannot be undone.</p>
+                          <button type="button" className="danger" onClick={() => { setConfirmingDelete(null); remove(a); }} aria-label={`Confirm delete ${a.name}`}>Delete</button>
+                          <button type="button" className="link" onClick={() => setConfirmingDelete(null)}>Cancel</button>
+                        </div>
+                      ) : (
+                        <button type="button" className="danger" onClick={() => setConfirmingDelete(a.id)} aria-label={`Delete ${a.name}`}>Delete</button>
+                      ))}
                     </td>
                   </tr>
                 ))}
