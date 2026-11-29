@@ -1,6 +1,6 @@
 # Lab 7 — Change request CR-L7-01 and impact analysis
 
-Version 1.2 (2026-11-28), written **before implementation** (1.1: TEST-22 rev. 2 and mobile minus sign, found by a local pre-check; 1.2: Lab 7 tests renumbered to TEST-103 – TEST-106 after teammate review, as TEST-101/102 belong to Lab 6). Issue: #64.
+Version 1.3 (2026-11-29), updated after implementation and release (1.1: TEST-22 rev. 2 and mobile minus sign, found by a local pre-check; 1.2: Lab 7 tests renumbered to TEST-103 - TEST-106 after teammate review, as TEST-101/102 belong to Lab 6; 1.3: implementation and release recorded). Issue: #64.
 Change type: adaptive maintenance (the requirement changed; the Sprint 1 behaviour was correct for the old rule).
 
 ## 1. Versions
@@ -56,13 +56,13 @@ Change type: adaptive maintenance (the requirement changed; the Sprint 1 behavio
 
 Selected regression suite: full server suite (`npm test --prefix server`), client suite, E2E journey (TEST-50), run with `scripts/verify-release.sh` on the release commit.
 
-## 5. Planned sequence (recorded in Git)
+## 5. Completed sequence (recorded in Git)
 
-1. This contract PR (docs only) into `staging` → teammate review and approval **before** any code.
-2. Test commit TEST-103 – TEST-106 on the pre-change code → RED output saved (TEST-104 passes).
-3. Implementation commit (route + migration + form) → GREEN output and full regression.
-4. Code PR into `staging` (teammate review, CI) → release PR `staging` → `main` (approval, CI) → GCP deploy → post-deploy checks: negative Cash opening on a synthetic account, Loan −0.01 refused, Administrator 403 on the route, other user's account 404.
+1. Contract approved in PR #65; implementation PR #66 applied the route, migration, and form changes.
+2. TEST-103 through TEST-106 and full regression passed in deploy run 46258824520.
+3. Release PR #67 (`staging` -> `main`) merged as `acab1327564aa50a2168e840cc40440f511e1a34`; v0.3.0 deployed to Cloud Run revision `moneylog-00008-tl6`.
+4. Post-deploy checks are recorded in the Lab 7 report.
 
 ## 6. Approval
 
-The course requirement for instructor/TA approval was removed (reported by the Owner on 2026-11-28). Team approval of this contract: teammate review on the contract PR (reviewer, date and comments are recorded on the PR).
+Instructor/TA approval was not required for Lab 7. Team approval of this contract: teammate review on the contract PR (reviewer, date and comments are recorded on the PR). Contract PR #65 approved by Chakriwat Srivilai on 28 Nov 2026 23:07 ICT.
