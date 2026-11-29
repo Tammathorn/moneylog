@@ -21,6 +21,12 @@ export interface Summary {
   categorySpending: { id: number; name: string; amountSatang: number }[];
   range: { from: string | null; to: string | null };
 }
+export interface ReportTotals { incomeSatang: number; expenseSatang: number; netSatang: number }
+export interface MonthlyReport {
+  year: number;
+  months: (ReportTotals & { month: string; topCategories: { id: number; name: string; amountSatang: number }[] })[];
+  total: ReportTotals;
+}
 export interface AdminUser extends User { isActive: boolean; createdAt: string }
 
 export class ApiError extends Error {
