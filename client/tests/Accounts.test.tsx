@@ -80,7 +80,7 @@ describe("TEST-67 account management on the Accounts page (AC-50)", () => {
   });
 
   it("offers Delete only for unused accounts and shows the in-use error", async () => {
-    mockApi({
+    const calls = mockApi({
       "GET /api/auth/me": { status: 200, body: { user: USER } },
       "GET /api/accounts": { status: 200, body: { accounts: [
         { ...account(3, "Dining", "EXPENSE", 0), inUse: true }, { ...account(4, "Temp", "EXPENSE", 0), inUse: false },
@@ -91,6 +91,40 @@ describe("TEST-67 account management on the Accounts page (AC-50)", () => {
     expect(await screen.findByRole("button", { name: "Delete Temp" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Delete Dining" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Delete Temp" }));
+    expect(screen.getByText("Delete Temp? This cannot be undone.")).toBeInTheDocument();
+    expect(calls.some((c) => c.key === "DELETE /api/accounts/4")).toBe(false);
+  });
+
+  it("TEST-123 shows a visible Delete label and canceling confirmation sends no DELETE", async () => {
+    const calls = mockApi({
+      "GET /api/auth/me": { status: 200, body: { user: USER } },
+      "GET /api/accounts": { status: 200, body: { accounts: [{ ...account(4, "Temp", "EXPENSE", 0), inUse: false }] } },
+      "DELETE /api/accounts/4": { status: 204 },
+    });
+    renderApp("/accounts");
+    const deleteButton = await screen.findByRole("button", { name: "Delete Temp" });
+    expect(deleteButton).toHaveTextContent("Delete");
+    expect(deleteButton).toHaveClass("danger");
+    expect(deleteButton).not.toHaveClass("link");
+    await userEvent.click(deleteButton);
+    expect(screen.getByText("Delete Temp? This cannot be undone.")).toBeInTheDocument();
+    expect(calls.some((c) => c.key === "DELETE /api/accounts/4")).toBe(false);
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Temp")).toBeInTheDocument();
+    expect(calls.some((c) => c.key === "DELETE /api/accounts/4")).toBe(false);
+  });
+
+  it("TEST-124 deletes an unused account only after confirmation", async () => {
+    const calls = mockApi({
+      "GET /api/auth/me": { status: 200, body: { user: USER } },
+      "GET /api/accounts": { status: 200, body: { accounts: [{ ...account(4, "Temp", "EXPENSE", 0), inUse: false }] } },
+      "DELETE /api/accounts/4": { status: 204 },
+    });
+    renderApp("/accounts");
+    await userEvent.click(await screen.findByRole("button", { name: "Delete Temp" }));
+    expect(calls.some((c) => c.key === "DELETE /api/accounts/4")).toBe(false);
+    await userEvent.click(screen.getByRole("button", { name: "Confirm delete Temp" }));
+    await waitFor(() => expect(calls.some((c) => c.key === "DELETE /api/accounts/4")).toBe(true));
     await waitFor(() => expect(screen.queryByText("Temp")).toBeNull());
   });
 });
