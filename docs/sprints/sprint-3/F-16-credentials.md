@@ -17,10 +17,43 @@ the new password again, and presses **Change password**. On success the page say
 password was changed. Other devices were signed out."; this session stays signed in, every
 other session of the same user is ended.
 
-**FR-21 Create user (planned, D3).** On **Users** the administrator presses **New user**,
-enters e-mail, display name and role; the system generates a 16-character temporary password,
-shows it **once**, and sets `mustChangePassword`. At the next sign-in that user can only open
-Change password until the password is changed.
+**FR-21 Create user (Final, Issue #69).** On **Users** the administrator presses **New user**,
+enters e-mail and display name (the role is always User — see §2a); the system generates a
+16-character temporary password, shows it **once**, and sets `mustChangePassword`. At the next
+sign-in that user can only open Change password until the password is changed.
+
+## 2a. Rules (FR-21, clarified in v1.1)
+
+| Step | Check | Failure |
+|---|---|---|
+| 1 | Signed in | 401 `AUTH_REQUIRED` |
+| 2 | Caller is an Administrator | 403 `FORBIDDEN_ROLE` |
+| 3 | `email` is a string; trimmed and lower-cased it has the shape `x@y.z`, max 254 characters | 400 `VALIDATION_FAILED`, `fields.email` "Enter a valid e-mail address." |
+| 3 | `displayName` is a string of 1–100 characters after trimming | 400, `fields.displayName` "Enter a name of 1 to 100 characters." |
+| 3 | `role` is absent or `"USER"` | 400, `fields.role` "New accounts are created with the User role." |
+| 4 | No user has the same e-mail (compared lower-cased; e-mails are always stored lower-cased) | 409 `EMAIL_TAKEN` "A user with this e-mail already exists." |
+| 5 | Generate the temporary password, store only `hashPassword(temp)` with `mustChangePassword = true`, `isActive = true` | — |
+
+All field checks of step 3 are reported together; they are the pure function `checkNewUser()`
+in `server/src/domain/new-user.ts`.
+
+- **Temporary password:** 16 characters drawn with `crypto.randomInt` (uniform) from 56
+  unambiguous characters (A–Z, a–z, 2–9 without `I O l o 0 1`), about 93 bits; it satisfies
+  `checkNewPassword()`. It is returned **only** in the 201 response (sent with
+  `Cache-Control: no-store`), never stored in clear, never logged, never in the user list.
+- **Role:** only User accounts are created here. Administrators come from the seed; a forced
+  change for an Administrator is therefore not needed (smallest secure option).
+- **Forced change:** while `mustChangePassword` is true, every financial route and every admin
+  route answers 403 `PASSWORD_CHANGE_REQUIRED` "Change your temporary password to continue."
+  (checked after the role check, so an Administrator on a financial route still gets
+  `FORBIDDEN_ROLE`). Only `GET /api/auth/me`, `POST /api/auth/logout` and
+  `PUT /api/auth/password` work. A successful `PUT /api/auth/password` (FR-22 rules, the
+  temporary password is the current one) clears the flag in the same database transaction.
+- **Flag in the identity:** `GET /api/auth/me` and `POST /api/auth/login` return
+  `user.mustChangePassword: true` only while the change is required; the key is absent
+  otherwise, so the identity of every other user is unchanged (AC-03 shape).
+- The new user starts with no accounts ("No accounts yet."), like any real user.
+- The admin user list (AC-38) keeps exactly its 6 identity keys.
 
 ## 3. Rules (FR-22, order of checks)
 
@@ -45,7 +78,8 @@ change another user's password through this route. Both roles may use it.
 | Method and path | Body | Success | Errors |
 |---|---|---|---|
 | `PUT /api/auth/password` | `{ "currentPassword": "…", "newPassword": "…" }` | 200 `{ "ok": true }` | 400, 401 |
-| `POST /api/admin/users` (planned) | `{ email, displayName, role }` | 201 `{ user, temporaryPassword }` | 400, 409 `EMAIL_TAKEN` |
+| `POST /api/admin/users` | `{ email, displayName, role? }` (role `"USER"` only) | 201 `{ user, temporaryPassword }` (`user` = the 6 admin-list keys) | 400, 401, 403, 409 `EMAIL_TAKEN` |
+| any financial or admin route while `mustChangePassword` | — | — | 403 `PASSWORD_CHANGE_REQUIRED` |
 
 ## 6. UI
 
@@ -53,10 +87,19 @@ change another user's password through this route. Both roles may use it.
 `new-password`), live "Passwords do not match." check, server field errors under each input,
 success message. Link **Change password** in the top bar for both roles.
 
+FR-21: **Users** page button **New user** opens a form (E-mail, Display name, Create, Cancel;
+server field errors under each input). After 201 the page shows the e-mail and the temporary
+password in a box with "Copy this password now. It will not be shown again." and a **Done**
+button; Done removes it from the page for good, and the new row is in the table. A signed-in
+user whose identity has `mustChangePassword` is sent to `/account/password` from every page,
+which shows "You must change your temporary password before you continue."; after a
+successful change the user can use the app normally.
+
 ## 7. Data
 
 FR-22: no migration (updates `User.passwordHash`, deletes `Session` rows).
-FR-21 (planned): migration adds `User.mustChangePassword Boolean @default(false)`.
+FR-21: migration adds `User.mustChangePassword BOOLEAN NOT NULL DEFAULT false` (existing rows
+get false, so nothing changes for them).
 
 ## 8. Acceptance criteria
 
@@ -72,10 +115,13 @@ FR-21 (planned): migration adds `User.mustChangePassword Boolean @default(false)
 ## 9. Test considerations
 
 TEST-94 (unit `password-policy.test.ts`), TEST-95 – TEST-97 (API `password.api.test.ts`),
-TEST-98 (UI `ChangePassword.test.tsx`). See `docs/sprints/sprint-3/sts.md`.
+TEST-98 (UI `ChangePassword.test.tsx`). FR-21: TEST-107 (unit `new-user.test.ts`),
+TEST-108 – TEST-111 (API `admin-create-user.api.test.ts`), TEST-112 (UI `AdminUsers.test.tsx`,
+`ForcedPasswordChange.test.tsx`). See `docs/sprints/sprint-3/sts.md`.
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-26 | First contract; FR-22 implemented, FR-21 planned. |
+| 1.1 | 2026-11-29 | FR-21 clarified before implementation (Issue #69): §2a rules and order, role User only, temporary-password generation, `PASSWORD_CHANGE_REQUIRED` gate and allowed routes, flag in the identity only while required, UI detail. |
