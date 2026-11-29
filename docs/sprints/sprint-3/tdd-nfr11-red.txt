@@ -1,0 +1,181 @@
+NFR-11 (#73) - RED: TEST-127..129 on the pre-change user interface
+Commit checked out: 7e9b4d4e75bb7ec25e45808c41b4b89f212ed58d
+Uncommitted files at start:
+   M package-lock.json
+   M package.json
+  ?? e2e/nfr11.spec.ts
+Versions: Node v24.14.0, Playwright Version 1.63.0 (Chromium), @axe-core/playwright 4.12.1, postgres (PostgreSQL) 16.14 (Debian 16.14-1.pgdg13+1)
+Database: local throw-away PostgreSQL, reset and seeded by e2e/global-setup.ts; connection strings and test passwords replaced by [REDACTED]; local paths by <repo>.
+Command: npx playwright test e2e/nfr11.spec.ts  [2026-11-29 21:05:45 +0700] exit 1
+Summary: 3 failed | 38 passed (1.7m)
+
+
+Running 41 tests using 1 worker
+
+  ok  1 [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Sign in fits 390, 834 and 1280 px (AC-88) (927ms)
+  ok  2 [desktop-chromium] › e2e\nfr11.spec.ts:175:7 › TEST-128 Sign in has no serious axe finding (AC-88) (1.6s)
+  ok  3 [desktop-chromium] › e2e\nfr11.spec.ts:186:7 › TEST-129 Sign in: every control receives focus with Tab (AC-88) (583ms)
+  ok  4 [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Overview fits 390, 834 and 1280 px (AC-88) (1.9s)
+  ok  5 [desktop-chromium] › e2e\nfr11.spec.ts:175:7 › TEST-128 Overview has no serious axe finding (AC-88) (1.8s)
+  ok  6 [desktop-chromium] › e2e\nfr11.spec.ts:186:7 › TEST-129 Overview: every control receives focus with Tab (AC-88) (1.1s)
+  ok  7 [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Accounts fits 390, 834 and 1280 px (AC-88) (1.8s)
+  ok  8 [desktop-chromium] › e2e\nfr11.spec.ts:175:7 › TEST-128 Accounts has no serious axe finding (AC-88) (2.1s)
+  ok  9 [desktop-chromium] › e2e\nfr11.spec.ts:186:7 › TEST-129 Accounts: every control receives focus with Tab (AC-88) (1.6s)
+  x  10 [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Accounts with forms open fits 390, 834 and 1280 px (AC-88) (1.7s)
+  ok 11 [desktop-chromium] › e2e\nfr11.spec.ts:175:7 › TEST-128 Accounts with forms open has no serious axe finding (AC-88) (2.6s)
+  ok 12 [desktop-chromium] › e2e\nfr11.spec.ts:186:7 › TEST-129 Accounts with forms open: every control receives focus with Tab (AC-88) (2.4s)
+  ok 13 [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 New transaction fits 390, 834 and 1280 px (AC-88) (3.1s)
+  ok 14 [desktop-chromium] › e2e\nfr11.spec.ts:175:7 › TEST-128 New transaction has no serious axe finding (AC-88) (2.0s)
+  ok 15 [desktop-chromium] › e2e\nfr11.spec.ts:186:7 › TEST-129 New transaction: every control receives focus with Tab (AC-88) (1.5s)
+  ok 16 [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Transaction saved fits 390, 834 and 1280 px (AC-88) (2.0s)
+  ok 17 [desktop-chromium] › e2e\nfr11.spec.ts:175:7 › TEST-128 Transaction saved has no serious axe finding (AC-88) (2.0s)
+  ok 18 [desktop-chromium] › e2e\nfr11.spec.ts:186:7 › TEST-129 Transaction saved: every control receives focus with Tab (AC-88) (1.3s)
+NOTE TEST-127 History @ 390px: table scrolls inside its card (473px in 324px)
+  ok 19 [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 History fits 390, 834 and 1280 px (AC-88) (5.1s)
+  ok 20 [desktop-chromium] › e2e\nfr11.spec.ts:175:7 › TEST-128 History has no serious axe finding (AC-88) (2.3s)
+  ok 21 [desktop-chromium] › e2e\nfr11.spec.ts:186:7 › TEST-129 History: every control receives focus with Tab (AC-88) (2.3s)
+  ok 22 [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Transaction detail fits 390, 834 and 1280 px (AC-88) (1.8s)
+  ok 23 [desktop-chromium] › e2e\nfr11.spec.ts:175:7 › TEST-128 Transaction detail has no serious axe finding (AC-88) (1.7s)
+  ok 24 [desktop-chromium] › e2e\nfr11.spec.ts:186:7 › TEST-129 Transaction detail: every control receives focus with Tab (AC-88) (968ms)
+  ok 25 [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Transaction detail, delete confirmation fits 390, 834 and 1280 px (AC-88) (965ms)
+  ok 26 [desktop-chromium] › e2e\nfr11.spec.ts:175:7 › TEST-128 Transaction detail, delete confirmation has no serious axe finding (AC-88) (1.9s)
+  ok 27 [desktop-chromium] › e2e\nfr11.spec.ts:186:7 › TEST-129 Transaction detail, delete confirmation: every control receives focus with Tab (AC-88) (1.1s)
+  ok 28 [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Edit transaction fits 390, 834 and 1280 px (AC-88) (2.1s)
+  ok 29 [desktop-chromium] › e2e\nfr11.spec.ts:175:7 › TEST-128 Edit transaction has no serious axe finding (AC-88) (2.1s)
+  ok 30 [desktop-chromium] › e2e\nfr11.spec.ts:186:7 › TEST-129 Edit transaction: every control receives focus with Tab (AC-88) (1.6s)
+  x  31 [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Loans fits 390, 834 and 1280 px (AC-88) (1.7s)
+  ok 32 [desktop-chromium] › e2e\nfr11.spec.ts:175:7 › TEST-128 Loans has no serious axe finding (AC-88) (1.9s)
+  ok 33 [desktop-chromium] › e2e\nfr11.spec.ts:186:7 › TEST-129 Loans: every control receives focus with Tab (AC-88) (1.1s)
+  ok 34 [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Change password fits 390, 834 and 1280 px (AC-88) (1.7s)
+  ok 35 [desktop-chromium] › e2e\nfr11.spec.ts:175:7 › TEST-128 Change password has no serious axe finding (AC-88) (1.7s)
+  ok 36 [desktop-chromium] › e2e\nfr11.spec.ts:186:7 › TEST-129 Change password: every control receives focus with Tab (AC-88) (798ms)
+  x  37 [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Users (Administrator) fits 390, 834 and 1280 px (AC-88) (1.2s)
+  ok 38 [desktop-chromium] › e2e\nfr11.spec.ts:175:7 › TEST-128 Users (Administrator) has no serious axe finding (AC-88) (1.8s)
+  ok 39 [desktop-chromium] › e2e\nfr11.spec.ts:186:7 › TEST-129 Users (Administrator): every control receives focus with Tab (AC-88) (666ms)
+  ok 40 [desktop-chromium] › e2e\nfr11.spec.ts:249:7 › TEST-129 the main journey completes with the keyboard only at 390 px (AC-88) (4.3s)
+  ok 41 [desktop-chromium] › e2e\nfr11.spec.ts:249:7 › TEST-129 the main journey completes with the keyboard only at 1280 px (AC-88) (4.3s)
+
+
+  1) [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Accounts with forms open fits 390, 834 and 1280 px (AC-88)
+
+    Error: Accounts with forms open @ 390px: sideways page scroll
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "page is 404px wide in 390px",
+    +   "<table> \"Cash & bank\" ends at 404px",
+    + ]
+
+      161 |       const o = await overflow(page);
+      162 |       for (const note of o.inner) console.log(`NOTE TEST-127 ${screen.name} @ ${width}px: ${note}`);
+    > 163 |       expect.soft(o.scroll <= o.client ? [] : [`page is ${o.scroll}px wide in ${o.client}px`, ...o.out], `${screen.name} @ ${width}px: sideways page scroll`).toEqual([]);
+          |                                                                                                                                                               ^
+      164 |       const cut: string[] = [];
+      165 |       for (const control of screen.controls(page)) {
+      166 |         if (!(await control.isVisible())) { cut.push(`${control}: not visible`); continue; }
+        at <repo>\e2e\nfr11.spec.ts:163:159
+
+    Error Context: test-results\nfr11-TEST-127-Accounts-wi-79f7f--390-834-and-1280-px-AC-88--desktop-chromium\error-context.md
+
+    Error Context: test-results\nfr11-TEST-127-Accounts-wi-79f7f--390-834-and-1280-px-AC-88--desktop-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\nfr11-TEST-127-Accounts-wi-79f7f--390-834-and-1280-px-AC-88--desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\nfr11-TEST-127-Accounts-wi-79f7f--390-834-and-1280-px-AC-88--desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Loans fits 390, 834 and 1280 px (AC-88)
+
+    Error: Loans @ 390px: sideways page scroll
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "page is 516px wide in 390px",
+    +   "<table> \"Loan to Beam history\" ends at 447px",
+    +   "<table> \"KTC Credit Card history\" ends at 516px",
+    + ]
+
+      161 |       const o = await overflow(page);
+      162 |       for (const note of o.inner) console.log(`NOTE TEST-127 ${screen.name} @ ${width}px: ${note}`);
+    > 163 |       expect.soft(o.scroll <= o.client ? [] : [`page is ${o.scroll}px wide in ${o.client}px`, ...o.out], `${screen.name} @ ${width}px: sideways page scroll`).toEqual([]);
+          |                                                                                                                                                               ^
+      164 |       const cut: string[] = [];
+      165 |       for (const control of screen.controls(page)) {
+      166 |         if (!(await control.isVisible())) { cut.push(`${control}: not visible`); continue; }
+        at <repo>\e2e\nfr11.spec.ts:163:159
+
+    Error Context: test-results\nfr11-TEST-127-Loans-fits-390-834-and-1280-px-AC-88--desktop-chromium\error-context.md
+
+    Error Context: test-results\nfr11-TEST-127-Loans-fits-390-834-and-1280-px-AC-88--desktop-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\nfr11-TEST-127-Loans-fits-390-834-and-1280-px-AC-88--desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\nfr11-TEST-127-Loans-fits-390-834-and-1280-px-AC-88--desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Users (Administrator) fits 390, 834 and 1280 px (AC-88)
+
+    Error: Users (Administrator) @ 390px: sideways page scroll
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "page is 584px wide in 390px",
+    +   "<table> \"Users\" ends at 584px",
+    + ]
+
+      161 |       const o = await overflow(page);
+      162 |       for (const note of o.inner) console.log(`NOTE TEST-127 ${screen.name} @ ${width}px: ${note}`);
+    > 163 |       expect.soft(o.scroll <= o.client ? [] : [`page is ${o.scroll}px wide in ${o.client}px`, ...o.out], `${screen.name} @ ${width}px: sideways page scroll`).toEqual([]);
+          |                                                                                                                                                               ^
+      164 |       const cut: string[] = [];
+      165 |       for (const control of screen.controls(page)) {
+      166 |         if (!(await control.isVisible())) { cut.push(`${control}: not visible`); continue; }
+        at <repo>\e2e\nfr11.spec.ts:163:159
+
+    Error Context: test-results\nfr11-TEST-127-Users-Admin-92ca5--390-834-and-1280-px-AC-88--desktop-chromium\error-context.md
+
+    Error Context: test-results\nfr11-TEST-127-Users-Admin-92ca5--390-834-and-1280-px-AC-88--desktop-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\nfr11-TEST-127-Users-Admin-92ca5--390-834-and-1280-px-AC-88--desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\nfr11-TEST-127-Users-Admin-92ca5--390-834-and-1280-px-AC-88--desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Accounts with forms open fits 390, 834 and 1280 px (AC-88)
+    [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Loans fits 390, 834 and 1280 px (AC-88)
+    [desktop-chromium] › e2e\nfr11.spec.ts:158:7 › TEST-127 Users (Administrator) fits 390, 834 and 1280 px (AC-88)
+  38 passed (1.7m)
+(node:40976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit code: 1
