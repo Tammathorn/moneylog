@@ -209,6 +209,26 @@ for (const screen of SCREENS) {
   });
 }
 
+// N-5, found by manual inspection (axe does not report it): the unselected favourite star is a control icon (WCAG 1.4.11).
+test("TEST-128 the unselected favourite star has at least 3:1 contrast (AC-88, N-5)", async ({ page }) => {
+  await show(page, SCREENS.find((s) => s.name === "History")!, 390);
+  const ratio = await page.getByRole("button", { name: "Mark as favourite" }).first().evaluate((star) => {
+    const parts = (colour: string) => colour.match(/[\d.]+/g)!.map(Number);
+    const luminance = (rgb: number[]) => {
+      const [r, g, b] = rgb.slice(0, 3).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    let background = [255, 255, 255];
+    for (let node: Element | null = star; node; node = node.parentElement) {
+      const c = parts(getComputedStyle(node).backgroundColor);
+      if (c.length === 3 || c[3] > 0) { background = c; break; }
+    }
+    const [low, high] = [luminance(parts(getComputedStyle(star).color)), luminance(background)].sort((x, y) => x - y);
+    return (high + 0.05) / (low + 0.05);
+  });
+  expect(ratio, `unselected star contrast ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+});
+
 // Keyboard only: Tab to the control, then type or press Enter. No mouse, no fill(), no selectOption().
 async function tabTo(page: Page, target: Locator) {
   await expect(target).toBeVisible();
