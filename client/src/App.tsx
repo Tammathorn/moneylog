@@ -1,6 +1,7 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./auth";
-import type { Role } from "./api";
+import { setPasswordChangedHandler, type Role } from "./api";
 import { NotAllowed, Shell } from "./components/Shell";
 import { Status } from "./components/Money";
 import { Login } from "./pages/Login";
@@ -18,9 +19,18 @@ function For({ role, children }: { role: Role; children: JSX.Element }) {
   return user?.role === role ? children : <NotAllowed />;
 }
 
+const CHANGE_PASSWORD = "/account/password";
+
 export function App() {
   const { user, loading } = useAuth();
+  const { pathname } = useLocation();
+  // F-16 FR-21 (AC-81): a temporary password must be changed before any other page opens.
+  // The server enforces it (403 PASSWORD_CHANGE_REQUIRED); this only sends the user to the right page.
+  const [changedFor, setChangedFor] = useState<number | null>(null);
+  useEffect(() => setPasswordChangedHandler(() => setChangedFor(user?.id ?? null)), [user?.id]);
+  const mustChange = !!user?.mustChangePassword && changedFor !== user.id;
   if (loading) return <Status>Loading…</Status>;
+  if (mustChange && pathname !== CHANGE_PASSWORD) return <Navigate to={CHANGE_PASSWORD} replace />;
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to={user.role === "ADMIN" ? "/admin/users" : "/"} replace /> : <Login />} />
@@ -32,7 +42,12 @@ export function App() {
         <Route path="/transactions/:id" element={<For role="USER"><TransactionDetail /></For>} />
         <Route path="/transactions/:id/edit" element={<For role="USER"><NewTransaction /></For>} />
         <Route path="/loans" element={<For role="USER"><Loans /></For>} />
-        <Route path="/account/password" element={user ? <ChangePassword /> : <Navigate to="/login" replace />} />
+        <Route path={CHANGE_PASSWORD} element={user ? (
+          <>
+            {mustChange && <p className="notice narrow" role="alert">You must change your temporary password before you continue.</p>}
+            <ChangePassword />
+          </>
+        ) : <Navigate to="/login" replace />} />
         <Route path="/admin/users" element={<For role="ADMIN"><AdminUsers /></For>} />
         <Route path="*" element={<p>Page not found.</p>} />
       </Route>
