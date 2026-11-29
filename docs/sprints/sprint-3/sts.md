@@ -1,6 +1,6 @@
 # Sprint 3 — Software Test Specification (progress)
 
-Version 1.3 (2026-11-29). Levels as in Sprint 2. Implemented in D2: F-16 FR-22. Final: F-16 FR-21, F-17 NFR-12.
+Version 1.4 (2026-11-29). Levels as in Sprint 2. Implemented in D2: F-16 FR-22. Final: F-16 FR-21, F-17 NFR-12.
 
 | Test | AC | Lvl | Precondition / input | Action | Expected result | File |
 |---|---|---|---|---|---|---|
@@ -35,6 +35,7 @@ controlled by an injected clock (unit) or a faked `Date` (API); no real waiting.
 | TEST-120 | AC-86 | U | limiter 10 per 15 min, injected clock | 11 `hit()` on one key; advance the clock; other key; many expired keys | hits 1–10 allowed, 11th refused with `retryAfterSeconds` 900 (or the time until the oldest hit leaves the window); a refused hit is not recorded; the oldest hit leaves after 15 min and one more is allowed; another key is independent; expired keys are removed | server/tests/unit/rate-limit.test.ts |
 | TEST-121 | AC-86 | A | a fresh user; faked `Date` | 10 wrong-password logins (e-mail in mixed case); 11th with the right password; another user; clock + 15 min | 10 × 401; 11th 429 `TOO_MANY_ATTEMPTS` with the contract message, `Retry-After` 1–900 s and no session cookie; the other user signs in (200); after the window the right password signs in (200) | server/tests/api/login-rate-limit.api.test.ts |
 | TEST-122 | AC-86, BR-24 | A | a fresh user; an unknown e-mail; faked `Date` | 10 successful logins then an 11th; 10 logins to the unknown e-mail then an 11th; 15 bodies without a password then a valid login | successes count: 11th → 429; the unknown e-mail gets the same 429 body as the known one (no account enumeration); 400 shape errors are not counted (valid login → 200) | login-rate-limit.api.test.ts |
+| TEST-130 | AC-86, BR-24 | C | fetch mocked: login answers 429 `TOO_MANY_ATTEMPTS` | sign in as a known e-mail, then as an unknown e-mail | the alert shows the server's text "Too many sign-in attempts. Please try again later." (not the generic error), the same for both e-mails, without the e-mail or any hint that the account exists; the form stays | client/tests/LoginRateLimit.test.tsx |
 
 | Version | Date | Change |
 |---|---|---|
@@ -42,3 +43,4 @@ controlled by an injected clock (unit) or a faked `Date` (API); no real waiting.
 | 1.1 | 2026-11-26 | Added TEST-100 (E2E) after implementation. |
 | 1.2 | 2026-11-29 | Added TEST-107 – TEST-112 (F-16 FR-21, Issue #69) before implementation. |
 | 1.3 | 2026-11-29 | Added TEST-120 – TEST-122 (F-17 NFR-12, Issue #71) before implementation. |
+| 1.4 | 2026-11-29 | Added TEST-130 (sign-in page shows the 429 message, NFR-12, Issue #71) before implementation. |

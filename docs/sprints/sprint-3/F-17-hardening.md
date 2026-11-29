@@ -1,6 +1,6 @@
 # F-17 Product hardening
 
-Contract version 1.2 (2026-11-29) · Planned for Deliverable 3 · NFR-10, NFR-11, NFR-12
+Contract version 1.3 (2026-11-29) · Planned for Deliverable 3 · NFR-10, NFR-11, NFR-12
 Status: **NFR-12 implemented and tested (Final, Issue #71, branch `final/71-nfr12`)**: AC-86 by TEST-120 – TEST-122, evidence `tdd-nfr12-red.txt`, `tdd-nfr12-green.txt`. NFR-10, NFR-11: planned.
 
 | Requirement | Design | Acceptance criterion (planned) | Verification |
@@ -36,8 +36,9 @@ Order in `POST /api/auth/login`:
   15 minutes (the cost of a per-e-mail limit). Spraying one password over many e-mails is not limited
   per IP. A shared store (for example a database table) would remove the per-instance gap; it is
   outside this contract.
-- The sign-in page is unchanged. It shows its generic error message for a 429; the contract does not
-  require a special text.
+- **Sign-in page (v1.3):** for a 429 the page shows the server's message "Too many sign-in attempts.
+  Please try again later." in the error alert, exactly as it does for 401. The text is the same for
+  every e-mail, so it reveals nothing about the account (BR-24). Verified by TEST-130.
 
 ## Version history
 
@@ -46,3 +47,4 @@ Order in `POST /api/auth/login`:
 | 1.0 | 2026-11-26 | First contract (planned for D3). |
 | 1.1 | 2026-11-29 | NFR-12 clarified before implementation (Issue #71): order of checks, key = e-mail only (why), 400 and refused attempts not counted, message text, `Retry-After` value, memory store and known limits. |
 | 1.2 | 2026-11-29 | NFR-12 implemented (Issue #71); status line added. No rule changed. |
+| 1.3 | 2026-11-29 | PM decision: the sign-in page shows the server's 429 message instead of the generic error (was "page unchanged" in v1.1). TEST-130 added. |
