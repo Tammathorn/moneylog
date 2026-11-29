@@ -16,6 +16,8 @@ Version 1.2 (2026-11-29). Levels as in Sprint 2. Implemented in D2: F-16 FR-22.
 
 Test design before implementation. RED targets: TEST-113 – TEST-119 must fail on the pre-change code because the report does not exist.
 
+Results (2026-11-29): RED on `bcd2957` plus the new test files, 14 tests failed on assertions (`tdd-f15-red.txt`). GREEN on `e18a35e`, 14 passed (`tdd-f15-green.txt`). Full run on `e18a35e`: server 229, client 31, end-to-end 9 passed, 0 failed, 0 skipped (`tdd-f15-full.txt`). No new end-to-end test; AC-85 is covered by TEST-119.
+
 | Test | AC | Lvl | Precondition / input | Action | Expected result | File |
 |---|---|---|---|---|---|---|
 | TEST-113 | AC-82, BR-08 | U | 2025 data in January and November; a transfer, a loan repayment, four expense categories with a tie | `monthlyReport()` | 12 months; each month equals `buildSummary()` for its range; transfers and repayments not counted; empty months 0; top three by amount then name; total = sum of months | server/tests/unit/report.test.ts |

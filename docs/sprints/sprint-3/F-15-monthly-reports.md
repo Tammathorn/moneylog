@@ -1,6 +1,6 @@
 # F-15 Monthly reports
 
-Contract version 1.1 (2026-11-29) · Planned for Deliverable 3 · FR-20, BR-13, BR-21 · Issue #70
+Contract version 1.1 (2026-11-29) · Implemented on `final/70-f15`, awaiting review · FR-20, BR-13, BR-21 · Issue #70
 
 ## 1. Behaviour
 
@@ -50,3 +50,4 @@ These fix details that version 1.0 left open. No acceptance criterion changes.
 |---|---|---|
 | 1.0 | 2026-11-26 | Contract before implementation. |
 | 1.1 | 2026-11-29 | Clarifications C-1 – C-5 and test IDs, before implementation (#70). |
+| 1.2 | 2026-11-29 | Status note: implemented in `e18a35e`; TEST-113 – TEST-119 pass (`tdd-f15-green.txt`). Contract text unchanged. |
