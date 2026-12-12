@@ -8,6 +8,7 @@ import { Login } from "./pages/Login";
 import { Overview } from "./pages/Overview";
 import { Accounts } from "./pages/Accounts";
 import { Loans } from "./pages/Loans";
+import { Reports } from "./pages/Reports";
 import { ChangePassword } from "./pages/ChangePassword";
 import { NewTransaction } from "./pages/NewTransaction";
 import { History, TransactionDetail } from "./pages/History";
@@ -42,6 +43,7 @@ export function App() {
         <Route path="/transactions/:id" element={<For role="USER"><TransactionDetail /></For>} />
         <Route path="/transactions/:id/edit" element={<For role="USER"><NewTransaction /></For>} />
         <Route path="/loans" element={<For role="USER"><Loans /></For>} />
+        <Route path="/reports" element={<For role="USER"><Reports /></For>} />
         <Route path={CHANGE_PASSWORD} element={user ? (
           <>
             {mustChange && <p className="notice narrow" role="alert">You must change your temporary password before you continue.</p>}

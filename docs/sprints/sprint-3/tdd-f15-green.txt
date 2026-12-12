@@ -1,0 +1,59 @@
+F-15 Monthly reports (#70) - GREEN: the same tests (TEST-113..119) on the implementation commit
+Commit checked out: e18a35e92fa336297b6cb293223cbf055155e58c
+Uncommitted files at start:
+  none
+Versions: Node v24.14.0, npm 11.9.0, postgres (PostgreSQL) 16.14 (Debian 16.14-1.pgdg13+1)
+Database: local throw-away PostgreSQL; connection strings and test passwords replaced by [REDACTED]; local paths by <repo>.
+Summary:
+  npm test --prefix server -- --reporter=verbose tests/unit/report.test.ts tests/api/reports.api.test.ts  [2026-11-29 20:37:01 +0700] exit 0: Test Files  2 passed (2) | Tests  10 passed (10)
+  npm test --prefix client -- --reporter=verbose tests/Reports.test.tsx  [2026-11-29 20:37:21 +0700] exit 0: Test Files  1 passed (1) | Tests  4 passed (4)
+
+== npm test --prefix server -- --reporter=verbose tests/unit/report.test.ts tests/api/reports.api.test.ts
+
+> moneylog-server@0.1.0 test
+> vitest run --reporter=verbose tests/unit/report.test.ts tests/api/reports.api.test.ts
+
+
+ RUN  v2.1.9 <repo>/server
+
+ ✓ tests/api/reports.api.test.ts > GET /api/reports/monthly figures > TEST-115 every month equals the summary for that range and the total is their sum (AC-82, AC-83)
+ ✓ tests/api/reports.api.test.ts > GET /api/reports/monthly figures > TEST-116 follows a corrected and then deleted transaction (AC-82, BR-13)
+ ✓ tests/api/reports.api.test.ts > GET /api/reports/monthly validation and access > TEST-117 refuses every year outside 2000 to this year (AC-84)
+ ✓ tests/api/reports.api.test.ts > GET /api/reports/monthly validation and access > TEST-118 needs a signed-in user and only ever counts the caller's own data (AC-84, BR-20, BR-21)
+ ✓ tests/unit/report.test.ts > TEST-113 monthlyReport figures (AC-82, BR-08) > has 12 months in order, each equal to the F-07 summary of its range
+ ✓ tests/unit/report.test.ts > TEST-113 monthlyReport figures (AC-82, BR-08) > shows empty months as zero and totals the sum of the months
+ ✓ tests/unit/report.test.ts > TEST-113 monthlyReport figures (AC-82, BR-08) > lists at most three expense categories, largest first, equal amounts by name
+ ✓ tests/unit/report.test.ts > TEST-114 month and year boundaries (AC-83, AC-84) > counts each date in its calendar month and ignores the neighbouring years
+ ✓ tests/unit/report.test.ts > TEST-114 month and year boundaries (AC-83, AC-84) > accepts 2000 up to this year in Asia/Bangkok and nothing else
+ ✓ tests/unit/report.test.ts > TEST-114 month and year boundaries (AC-83, AC-84) > starts the new year at midnight in Bangkok (17:00 UTC)
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  20:37:02
+   Duration  19.13s (transform 233ms, setup 0ms, collect 697ms, tests 5.33s, environment 1ms, prepare 281ms)
+
+exit code: 0
+
+== npm test --prefix client -- --reporter=verbose tests/Reports.test.tsx
+
+> moneylog-client@0.1.0 test
+> vitest run --reporter=verbose tests/Reports.test.tsx
+
+
+ RUN  v2.1.9 <repo>/client
+
+ ✓ tests/Reports.test.tsx > TEST-119 monthly reports page (AC-82, AC-85) > shows this year's 12 months and total, with bars for the expenses
+ ✓ tests/Reports.test.tsx > TEST-119 monthly reports page (AC-82, AC-85) > loads the chosen year and opens History filtered to the pressed month
+ ✓ tests/Reports.test.tsx > TEST-119 monthly reports page (AC-82, AC-85) > shows the server's error
+ ✓ tests/Reports.test.tsx > TEST-119 monthly reports page (AC-82, AC-85) > is not offered to an administrator
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  20:37:23
+   Duration  3.35s (transform 260ms, setup 449ms, collect 522ms, tests 450ms, environment 1.26s, prepare 280ms)
+
+stderr | tests/Reports.test.tsx > TEST-119 monthly reports page (AC-82, AC-85) > shows this year's 12 months and total, with bars for the expenses
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+exit code: 0
