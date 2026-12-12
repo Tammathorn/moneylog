@@ -133,7 +133,8 @@ const SCREENS: Screen[] = [
 ];
 
 // Users cannot be deleted, so these are created with the Administrator's API; the e2e database is reset on every run.
-const freshEmail = () => `nfr11.${Date.now()}.${newUsers++}@moneylog.test`;
+// A long but valid address, as real ones are: the panel and the table must wrap or scroll it, not widen the page.
+const freshEmail = () => `nfr11.a.long.but.valid.address.for.the.layout.check.${Date.now()}.${newUsers++}@moneylog.test`;
 async function forcedChange() {
   if (!forced) {
     const email = freshEmail();
