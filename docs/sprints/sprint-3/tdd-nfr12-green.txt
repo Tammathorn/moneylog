@@ -1,0 +1,90 @@
+# F-17 NFR-12 (Issue #71) GREEN - branch final/71-nfr12, implementation commit 48ba05e
+# Date: 2026-11-29 20:56 ICT
+# Same tests as tdd-nfr12-red.txt: server 6 passed.
+
+## Server
+$ cd server && npx vitest run --reporter=verbose tests/unit/rate-limit.test.ts tests/api/login-rate-limit.api.test.ts
+
+ RUN  v2.1.9 <repo>/server
+
+ âœ“ tests/api/login-rate-limit.api.test.ts > POST /api/auth/login rate limit > TEST-121 the 11th attempt in 15 minutes is 429 even with the right password; another e-mail is unaffected; after the window it works (AC-86) 2794ms
+ âœ“ tests/api/login-rate-limit.api.test.ts > POST /api/auth/login rate limit > TEST-122 successes count, an unknown e-mail is limited the same way, 400s are not counted (AC-86, BR-24) 1110ms
+ âœ“ tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > allows 10 hits per 15 minutes; the 11th is refused until the oldest hit leaves
+ âœ“ tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > reports the full window when all hits are at the same moment
+ âœ“ tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > keeps every key independent
+ âœ“ tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > removes expired keys once the store passes its size limit
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  20:56:27
+   Duration  16.11s (transform 212ms, setup 0ms, collect 644ms, tests 3.91s, environment 0ms, prepare 257ms)
+
+
+
+# Full suites at 48ba05e (same run, PM TESTLOCK held; private PostgreSQL 16 container)
+## Full server suite
+$ cd server && npx vitest run
+ Test Files  30 passed (30)
+      Tests  242 passed (242)
+## Full client suite
+$ cd client && npx vitest run
+ Test Files  10 passed (10)
+      Tests  31 passed (31)
+## Playwright E2E
+$ cd . && npx playwright test
+  9 passed (34.4s)
+
+# --- TEST-130 GREEN at 57d7720 (Login.tsx shows the 429 message) - 2026-11-29 21:16 ICT
+## Server
+$ cd server && npx vitest run --reporter=verbose tests/unit/rate-limit.test.ts tests/api/login-rate-limit.api.test.ts
+
+ RUN  v2.1.9 <repo>/server
+
+ âœ“ tests/api/login-rate-limit.api.test.ts > POST /api/auth/login rate limit > TEST-121 the 11th attempt in 15 minutes is 429 even with the right password; another e-mail is unaffected; after the window it works (AC-86) 2814ms
+ âœ“ tests/api/login-rate-limit.api.test.ts > POST /api/auth/login rate limit > TEST-122 successes count, an unknown e-mail is limited the same way, 400s are not counted (AC-86, BR-24) 1065ms
+ âœ“ tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > allows 10 hits per 15 minutes; the 11th is refused until the oldest hit leaves
+ âœ“ tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > reports the full window when all hits are at the same moment
+ âœ“ tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > keeps every key independent
+ âœ“ tests/unit/rate-limit.test.ts > TEST-120 sliding-window rate limiter (AC-86) > removes expired keys once the store passes its size limit
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  21:16:14
+   Duration  16.04s (transform 220ms, setup 0ms, collect 694ms, tests 3.89s, environment 0ms, prepare 272ms)
+
+
+## Client
+$ cd client && npx vitest run --reporter=verbose tests/LoginRateLimit.test.tsx tests/Login.test.tsx
+
+ RUN  v2.1.9 <repo>/client
+
+stderr | tests/LoginRateLimit.test.tsx > TEST-130 sign-in form after too many attempts (AC-86, BR-24) > shows the server's 429 message, the same for a known and an unknown e-mail, and stays on the form
+âš ï¸ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+âš ï¸ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/Login.test.tsx > TEST-10 sign-in form (AC-08) > shows the server's sign-in failure message and stays on the form
+âš ï¸ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+âš ï¸ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ âœ“ tests/Login.test.tsx > TEST-10 sign-in form (AC-08) > shows the server's sign-in failure message and stays on the form 658ms
+ âœ“ tests/LoginRateLimit.test.tsx > TEST-130 sign-in form after too many attempts (AC-86, BR-24) > shows the server's 429 message, the same for a known and an unknown e-mail, and stays on the form 1389ms
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  21:16:33
+   Duration  4.05s (transform 207ms, setup 823ms, collect 880ms, tests 2.05s, environment 2.35s, prepare 454ms)
+
+
+
+# Full suites at 57d7720 (same run, PM TESTLOCK held; private PostgreSQL 16 container)
+## Full server suite
+$ cd server && npx vitest run
+ Test Files  30 passed (30)
+      Tests  242 passed (242)
+## Full client suite
+$ cd client && npx vitest run
+ Test Files  11 passed (11)
+      Tests  32 passed (32)
+## Playwright E2E
+$ cd . && npx playwright test
+  9 passed (33.5s)
