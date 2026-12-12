@@ -1,6 +1,6 @@
 # F-17 Product hardening
 
-Contract version 1.6 (2026-12-12; staging integration of NFR-12 #71, NFR-10 #72 and NFR-11 #73) · Planned for Deliverable 3 · NFR-10, NFR-11, NFR-12
+Contract version 1.7 (2026-12-12; staging integration of NFR-12 #71, NFR-10 #72 and NFR-11 #73) · Planned for Deliverable 3 · NFR-10, NFR-11, NFR-12
 Status: **NFR-12 implemented and tested (Final, Issue #71, branch `final/71-nfr12`)**: AC-86 by TEST-120 – TEST-122 and TEST-130 (sign-in page message), evidence `tdd-nfr12-red.txt`, `tdd-nfr12-green.txt`. NFR-10: measured locally, Cloud Run run pending (Final, Issue #72, branch `final/72-nfr10`; see "NFR-10 status"). NFR-11: met on all pages, including the Final screens (PR #82; TEST-131–133; see final status below).
 
 | Requirement | Design | Acceptance criterion (planned) | Verification |
@@ -83,3 +83,4 @@ Order in `POST /api/auth/login`:
 | 1.4 (#73) | 2026-11-29 | The selected-state criterion (N-5) and its TEST-128 extension were added in commit `33cfbc8` together with the RED record; the test design for this extension was not committed separately, and the RED run was made before that commit. The failing run is preserved in `tdd-nfr11-red-star-selected.txt`. |
 | 1.5 | 2026-12-12 | Staging integration of the parallel Final branches; each branch's own version rows are kept and labelled with its Issue. |
 | 1.6 | 2026-12-12 | NFR-11 follow-up: Final screens checked, PR #82. |
+| 1.7 | 2026-12-12 | NFR-11 status confirmed met for all pages after PR #82 merged to staging `e504098`; earlier status entries preserved as history. |
