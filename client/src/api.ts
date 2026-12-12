@@ -1,6 +1,7 @@
 // Thin fetch wrapper. The server is the authority; this only shapes errors.
 export type Role = "USER" | "ADMIN";
-export interface User { id: number; email: string; displayName: string; role: Role }
+// mustChangePassword (F-16 FR-21) is present only while a temporary password must be changed.
+export interface User { id: number; email: string; displayName: string; role: Role; mustChangePassword?: boolean }
 export type AccountType = "CASH" | "LOAN_GIVEN" | "LOAN_TAKEN" | "INCOME" | "EXPENSE";
 export interface Account {
   id: number; name: string; type: AccountType; subtype: string | null;
@@ -22,6 +23,7 @@ export interface Summary {
   range: { from: string | null; to: string | null };
 }
 export interface AdminUser extends User { isActive: boolean; createdAt: string }
+export interface CreatedUser { user: AdminUser; temporaryPassword: string }
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public fields: Record<string, string> = {}) {
@@ -34,6 +36,9 @@ export const SESSION_ENDED = "Your session has ended. Please sign in again.";
 
 let onUnauthorized: () => void = () => {};
 export const setUnauthorizedHandler = (fn: () => void) => { onUnauthorized = fn; };
+// F-16 FR-21: told when the own password was changed, so the forced-change guard can open the app.
+let onPasswordChanged: () => void = () => {};
+export const setPasswordChangedHandler = (fn: () => void) => { onPasswordChanged = fn; };
 
 export async function api<T>(path: string, init: { method?: string; body?: unknown; quiet401?: boolean } = {}): Promise<T> {
   let res: Response;
@@ -55,5 +60,6 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
     const message = res.status >= 500 || !e?.message ? GENERIC : e.message;
     throw new ApiError(res.status, e?.code ?? "UNKNOWN", message, e?.fields ?? {});
   }
+  if (path === "/auth/password" && init.method === "PUT") onPasswordChanged();
   return data as T;
 }
