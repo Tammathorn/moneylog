@@ -1,6 +1,6 @@
 # MoneyLog — System-Level Software Design Specification (SDS)
 
-Version 2.0 (2026-11-26). Requirements: `docs/srs.md` (v2.0). Feature-level detail:
+Version 3.0 (2026-12-12). Requirements: `docs/srs.md` (v4.0). Feature-level detail:
 `docs/sprints/sprint-1/`, `docs/sprints/sprint-2/`, `docs/sprints/sprint-3/`. Deployment:
 `docs/labs/lab-05/deployment.md`. Changes since 1.0 are listed in §8.
 
@@ -38,7 +38,7 @@ The API talks to PostgreSQL through Prisma's connection pool. Request flow for a
 
 | Entity | Key fields | Constraints and ownership |
 |---|---|---|
-| `User` | id, email, displayName, role (`USER`/`ADMIN`), passwordHash, isActive, createdAt | email unique (lower-cased). passwordHash never leaves the server. |
+| `User` | id, email, displayName, role (`USER`/`ADMIN`), passwordHash, isActive, mustChangePassword, createdAt | email unique (lower-cased). passwordHash never leaves the server. `mustChangePassword` defaults false and gates users created with temporary credentials until they change them (FR-21). |
 | `Session` | id, tokenHash, userId, createdAt, expiresAt | tokenHash unique (SHA-256 of cookie token). FK → User, cascade delete. |
 | `Account` | id, userId, name, type, subtype, openingBalanceSatang, openingDate, isActive, createdAt | FK → User (**owner**). unique(userId, name). CHECK openingBalanceSatang between −1,000,000,000 and 1,000,000,000, and ≥ 0 unless type = CASH (v2.1, BR-09 rev. 3.0; v2.0: ≥ 0). type ∈ CASH, LOAN_GIVEN, LOAN_TAKEN, INCOME, EXPENSE; subtype ∈ WALLET, BANK, CREDIT_CARD, PERSONAL, OTHER or null. |
 | `MoneyTransaction` | id, userId, kind, accountId, date, totalSatang, description, isFavourite, createdAt, updatedAt (2.0) | FK → User (**owner**), FK → Account (paying/receiving). kind ∈ PAYMENT, RECEIPT. CHECK totalSatang > 0. index(userId, date desc). |
@@ -74,6 +74,8 @@ existing data). Archive uses the existing `Account.isActive`; favourites the exi
 | Loans | `/loans` | USER | Money others owe me / Money I owe, outstanding and history with running balance (2.0) |
 | Change password | `/account/password` | USER, ADMIN | Current + new password (2.0, Sprint 3) |
 | Users | `/admin/users` | ADMIN | User list with enable/disable |
+| Reports | `/reports` | USER | Year selector; monthly income, expense, net and top categories; month links open filtered History (F-15) |
+| New administrator user | `/admin/users` | ADMIN | Create USER with one-time temporary password; show it once and require its change before other pages (F-16) |
 
 **Navigation.** A top bar shows the product name, links for the caller's role, the display name
 and role, and **Sign out**. Visiting a route for the other role shows a "not available for your
@@ -106,6 +108,8 @@ role" page; the API refuses the data regardless (§5).
 | 400 | `VALIDATION_FAILED` | Missing/malformed field, wrong type, bad date format |
 | 401 | `AUTH_REQUIRED`, `INVALID_CREDENTIALS` | No/expired/ended session; failed sign-in (BR-24) |
 | 403 | `FORBIDDEN_ROLE`, `ORIGIN_NOT_ALLOWED` | Role may not call the route; cross-site write |
+| 403 | `PASSWORD_CHANGE_REQUIRED` | Temporary-password user must change password before other protected operations |
+| 429 | `TOO_MANY_ATTEMPTS` | More than 10 sign-in attempts for the normalized e-mail in the last 15 minutes; includes `Retry-After` |
 | 404 | `NOT_FOUND` | Path id does not exist **or belongs to another user** (BR-06, D-11) |
 | 409 | `ACCOUNT_NAME_TAKEN` (2.0) | Unique name per user (D-13) |
 | 422 | `ALLOCATION_MISMATCH`, `ACCOUNT_NOT_FOUND`, `ACCOUNT_TYPE_NOT_ALLOWED`, `DUPLICATE_LINE_ACCOUNT`, `SELF_DISABLE_FORBIDDEN`, `OPENING_NOT_ALLOWED`; 2.0: `ACCOUNT_ARCHIVED`, `ACCOUNT_IN_USE`, `ACCOUNT_TYPE_LOCKED` | Well-formed request that breaks a business rule |
@@ -129,7 +133,9 @@ The detailed endpoint contracts are in each feature's specification.
 | Change own password (2.0) | `PUT /api/auth/password` | 401 | ✔ own only | ✔ own only |
 | Summary | `GET /api/summary` | 401 | ✔ own | 403 |
 | List users | `GET /api/admin/users` | 401 | 403 | ✔ (no financial data) |
+| Create user with temporary password | `POST /api/admin/users` | 401 | 403 | ✔; temporary password returned once, no-store |
 | Enable/disable user | `PATCH /api/admin/users/:id` | 401 | 403 | ✔ except self (422) |
+| Monthly reports | `GET /api/reports/monthly?year=YYYY` | 401 | ✔ own data | 403 |
 
 Role checks run **before** any resource is loaded, so a 403 does not reveal whether a record
 exists. Ownership is enforced by putting `userId: caller.id` in every financial query — the
@@ -154,23 +160,37 @@ only convenience; the API is the control.
   Cloud Run proxy the server's own origin (from `X-Forwarded-Host/Proto`) is also accepted (Lab 5).
 - **Change password (2.0, FR-22)**: verifies the current password with scrypt, stores the new hash
   and deletes the user's other sessions in one DB transaction; the current session stays (D-17).
+- **Temporary password (FR-21)**: administrator-created users have `mustChangePassword=true`; the
+  auth gate returns 403 `PASSWORD_CHANGE_REQUIRED` except for `/api/auth/me`, logout and password
+  change. Changing it clears the flag. The create response is `Cache-Control: no-store` and carries
+  the generated password once; only its hash is stored.
+- **Sign-in limit (NFR-12)**: a sliding window allows 10 attempts per trimmed, lower-cased e-mail
+  over 15 minutes; the next request is 429 `TOO_MANY_ATTEMPTS` with `Retry-After`. Successful attempts
+  count. The counter is an in-memory map per Cloud Run instance, is not shared across instances and
+  resets on restart; with two instances the effective limit can be 10 per instance.
 
 ## 7. Configuration and delivery design
 
 | Variable | Used by | Example (`.env.example`) | Secret? |
 |---|---|---|---|
-| `DATABASE_URL` | server, Prisma | `postgresql://moneylog:moneylog@localhost:5432/moneylog` | Yes in cloud |
+| `DATABASE_URL` | server, Prisma | `postgresql://<user>:<password>@<host>:<port>/<database>` | Yes in cloud |
+| `POSTGRES_USER` | Docker Compose database | `<local-database-user>` | Yes locally |
+| `POSTGRES_PASSWORD` | Docker Compose database | `<local-database-password>` | Yes locally |
+| `POSTGRES_DB` | Docker Compose database | `<local-database-name>` | No |
 | `PORT` | server | `3000` | No |
 | `NODE_ENV` | server | `development` / `production` | No |
 | `CLIENT_ORIGIN` | server Origin check | `http://localhost:5173` | No |
 | `COOKIE_SECURE` | server | `false` locally, `true` on Cloud Run | No |
 | `SERVE_CLIENT` | server | `true` in the image: Express serves `client/dist` | No |
 | `APP_COMMIT_SHA` | `/api/version`, footer | set from the Docker build arg `GIT_SHA` | No |
-| `ADMIN_PASSWORD` | seed only | `change-me-admin-2026` (≥ 12) | Yes |
+| `ADMIN_PASSWORD` | seed only | `<local-admin-password-12+-chars>` | Yes |
 | `SEED_DEMO_DATA` | seed only | `true` to create demo users | No |
-| `DEMO_USER_PASSWORD` | seed only | `change-me-demo-2026` (≥ 12) | Yes |
+| `DEMO_USER_PASSWORD` | seed only | `<local-demo-password-12+-chars>` | Yes |
+| `PERF_EMAIL`, `PERF_PASSWORD` | performance smoke script | synthetic local/test account | Yes for test account |
+| `PERF_BASE_URL` | performance smoke script | local URL; Cloud Run URL only for the approved post-deploy measurement | No |
 
-*2.0: `SEED_DEMO_PASSWORD` was replaced by the three seed variables in Lab 5 (CR-03).*
+*2.0: `SEED_DEMO_PASSWORD` was replaced by `ADMIN_PASSWORD`, `SEED_DEMO_DATA` and
+`DEMO_USER_PASSWORD` in Lab 5 (CR-03).*
 
 Real values live in an untracked `server/.env` locally and in **Secret Manager** on GCP;
 `.gitignore` excludes `.env`. The client contains no secrets (it only knows `/api`).
@@ -179,8 +199,8 @@ Real values live in an untracked `server/.env` locally and in **Secret Manager**
 runs `node dist/index.js` (migrations run as a separate `prisma migrate deploy` job step).
 Components: **Artifact Registry** (image), **Cloud Run** service `moneylog` in
 `asia-southeast1` (stateless, scales to zero), **Cloud SQL for PostgreSQL 16** (durable data,
-NFR-08) connected through the Cloud SQL connector, **Secret Manager** for `DATABASE_URL` and
-`SEED_DEMO_PASSWORD`, and **GitHub Actions** with Workload Identity Federation: CI on PRs to
+NFR-08) connected through the Cloud SQL connector, **Secret Manager** for `DATABASE_URL`,
+`ADMIN_PASSWORD` and `DEMO_USER_PASSWORD`, and **GitHub Actions** with Workload Identity Federation: CI on PRs to
 `staging`/`main`, deploy on merge to `main`. No local disk is used for data, so a container
 restart or redeploy loses nothing.
 
@@ -197,3 +217,15 @@ restart or redeploy loses nothing.
 | §6 | Proxy-aware Origin check; change password | Lab 5 finding CR-02; FR-22 |
 | §7 | Delivery implemented; new variables | Lab 5 (F-14) |
 | §2 (v2.1) | Account opening-balance CHECK becomes type-aware (Cash may be negative) via a new migration | Lab 7 CR-L7-01 (#64), BR-09 rev. 3.0 |
+| §2 | Added `User.mustChangePassword` and its default/meaning | F-16 FR-21, PR #76 |
+| §3, §5 | Added Reports page, monthly-report API, admin user creation and access rules | F-15 PR #75; F-16 PR #76 |
+| §4, §6 | Added forced-password error and sign-in rate limit design, including per-instance limitation | F-16 PR #76; F-17 NFR-12 PR #78 |
+| §8 | Version 3.0 final-document update after PRs #75–#80 merged; remaining verification is tracked in the traceability matrix | Final v1.0.0 status |
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | 2026-11-14 | Initial system design. |
+| 2.0 | 2026-11-26 | Sprint 2 and Lab 5 design updates. |
+| 3.0 | 2026-12-12 | Final model, routes, temporary-password gate, sign-in limit and known Cloud Run instance-local limitation; added F-15/F-16 design. |
