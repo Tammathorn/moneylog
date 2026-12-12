@@ -62,5 +62,15 @@ export const requireRole = (...roles: Role[]): RequestHandler => (_req, res, nex
   next();
 };
 
-export const userOnly: RequestHandler[] = [requireAuth, requireRole("USER")];
-export const adminOnly: RequestHandler[] = [requireAuth, requireRole("ADMIN")];
+// F-16 FR-21 (AC-81): until the temporary password is changed only /api/auth/me, /logout and
+// PUT /password work (they use requireAuth alone). After the role check, so roles keep FORBIDDEN_ROLE.
+export const requirePasswordChanged: RequestHandler = (_req, res, next) => {
+  if (authOf(res).user.mustChangePassword) {
+    sendError(res, 403, "PASSWORD_CHANGE_REQUIRED", "Change your temporary password to continue.");
+    return;
+  }
+  next();
+};
+
+export const userOnly: RequestHandler[] = [requireAuth, requireRole("USER"), requirePasswordChanged];
+export const adminOnly: RequestHandler[] = [requireAuth, requireRole("ADMIN"), requirePasswordChanged];
