@@ -1,0 +1,90 @@
+NFR-11 (#73) - RED: favourite-star contrast check extended to the selected state (TEST-128, N-5)
+Commit checked out: a7e0080918d69f2f944190f1426d1a3c69bd3418
+Uncommitted files at start:
+   M docs/sprints/sprint-3/F-17-hardening.md
+   M docs/sprints/sprint-3/sts.md
+   M e2e/nfr11.spec.ts
+Versions: Node v24.14.0, Playwright Version 1.63.0 (Chromium), @axe-core/playwright 4.12.1, postgres (PostgreSQL) 16.14 (Debian 16.14-1.pgdg13+1)
+Database: local throw-away PostgreSQL, reset and seeded by e2e/global-setup.ts; connection strings and test passwords replaced by [REDACTED]; local paths by <repo>.
+Command: npx playwright test e2e/nfr11.spec.ts -g "favourite star has"  [2026-11-29 21:20:59 +0700] exit 1
+Summary: 1 failed
+
+
+Running 1 test using 1 worker
+
+NOTE TEST-128 star "Mark as favourite" at rest: 3.66:1
+NOTE TEST-128 star "Mark as favourite" hovered: 3.66:1
+NOTE TEST-128 star "Mark as favourite" focused: 3.66:1
+NOTE TEST-128 star "Remove from favourites" at rest: 2.49:1
+NOTE TEST-128 star "Remove from favourites" hovered: 2.49:1
+NOTE TEST-128 star "Remove from favourites" focused: 2.49:1
+  x  1 [desktop-chromium] › e2e\nfr11.spec.ts:229:5 › TEST-128 the favourite star has at least 3:1 contrast, unselected and selected (AC-88, N-5) (3.2s)
+
+
+  1) [desktop-chromium] › e2e\nfr11.spec.ts:229:5 › TEST-128 the favourite star has at least 3:1 contrast, unselected and selected (AC-88, N-5)
+
+    Error: "Remove from favourites" at rest: 2.49:1
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    2.491438491258643
+
+      242 |         const ratio = await contrast(star);
+      243 |         console.log(`NOTE TEST-128 star "${name}" ${state}: ${ratio.toFixed(2)}:1`);
+    > 244 |         expect.soft(ratio, `"${name}" ${state}: ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+          |                                                                         ^
+      245 |       }
+      246 |     }
+      247 |   } finally {
+        at <repo>\e2e\nfr11.spec.ts:244:73
+
+    Error: "Remove from favourites" hovered: 2.49:1
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    2.491438491258643
+
+      242 |         const ratio = await contrast(star);
+      243 |         console.log(`NOTE TEST-128 star "${name}" ${state}: ${ratio.toFixed(2)}:1`);
+    > 244 |         expect.soft(ratio, `"${name}" ${state}: ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+          |                                                                         ^
+      245 |       }
+      246 |     }
+      247 |   } finally {
+        at <repo>\e2e\nfr11.spec.ts:244:73
+
+    Error: "Remove from favourites" focused: 2.49:1
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    2.491438491258643
+
+      242 |         const ratio = await contrast(star);
+      243 |         console.log(`NOTE TEST-128 star "${name}" ${state}: ${ratio.toFixed(2)}:1`);
+    > 244 |         expect.soft(ratio, `"${name}" ${state}: ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+          |                                                                         ^
+      245 |       }
+      246 |     }
+      247 |   } finally {
+        at <repo>\e2e\nfr11.spec.ts:244:73
+
+    Error Context: test-results\nfr11-TEST-128-the-favouri-1fdcf-ted-and-selected-AC-88-N-5--desktop-chromium\error-context.md
+
+    Error Context: test-results\nfr11-TEST-128-the-favouri-1fdcf-ted-and-selected-AC-88-N-5--desktop-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\nfr11-TEST-128-the-favouri-1fdcf-ted-and-selected-AC-88-N-5--desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\nfr11-TEST-128-the-favouri-1fdcf-ted-and-selected-AC-88-N-5--desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [desktop-chromium] › e2e\nfr11.spec.ts:229:5 › TEST-128 the favourite star has at least 3:1 contrast, unselected and selected (AC-88, N-5)
+(node:5788) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit code: 1

@@ -1,0 +1,50 @@
+NFR-11 (#73) - RED: favourite-star contrast check (TEST-128, N-5) before the style fix
+Commit checked out: a4546838002e66c4040ea8e547b473757fd80396
+Uncommitted files at start:
+   M e2e/nfr11.spec.ts
+Versions: Node v24.14.0, Playwright Version 1.63.0 (Chromium), @axe-core/playwright 4.12.1, postgres (PostgreSQL) 16.14 (Debian 16.14-1.pgdg13+1)
+Database: local throw-away PostgreSQL, reset and seeded by e2e/global-setup.ts; connection strings and test passwords replaced by [REDACTED]; local paths by <repo>.
+Command: npx playwright test e2e/nfr11.spec.ts -g "favourite star has"  [2026-11-29 21:09:29 +0700] exit 1
+Summary: 1 failed
+
+
+Running 1 test using 1 worker
+
+  x  1 [desktop-chromium] › e2e\nfr11.spec.ts:213:5 › TEST-128 the unselected favourite star has at least 3:1 contrast (AC-88, N-5) (2.8s)
+
+
+  1) [desktop-chromium] › e2e\nfr11.spec.ts:213:5 › TEST-128 the unselected favourite star has at least 3:1 contrast (AC-88, N-5)
+
+    Error: unselected star contrast 2.50:1
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    2.502704323543508
+
+      227 |     return (high + 0.05) / (low + 0.05);
+      228 |   });
+    > 229 |   expect(ratio, `unselected star contrast ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+          |                                                                   ^
+      230 | });
+      231 |
+      232 | // Keyboard only: Tab to the control, then type or press Enter. No mouse, no fill(), no selectOption().
+        at <repo>\e2e\nfr11.spec.ts:229:67
+
+    Error Context: test-results\nfr11-TEST-128-the-unselec-21d99-ast-3-1-contrast-AC-88-N-5--desktop-chromium\error-context.md
+
+    Error Context: test-results\nfr11-TEST-128-the-unselec-21d99-ast-3-1-contrast-AC-88-N-5--desktop-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\nfr11-TEST-128-the-unselec-21d99-ast-3-1-contrast-AC-88-N-5--desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\nfr11-TEST-128-the-unselec-21d99-ast-3-1-contrast-AC-88-N-5--desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [desktop-chromium] › e2e\nfr11.spec.ts:213:5 › TEST-128 the unselected favourite star has at least 3:1 contrast (AC-88, N-5)
+(node:42880) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit code: 1

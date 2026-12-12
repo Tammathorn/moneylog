@@ -1,7 +1,7 @@
 # F-17 Product hardening
 
-Contract version 1.5 (2026-12-12; staging integration of NFR-12 #71 and NFR-10 #72) · Planned for Deliverable 3 · NFR-10, NFR-11, NFR-12
-Status: **NFR-12 implemented and tested (Final, Issue #71, branch `final/71-nfr12`)**: AC-86 by TEST-120 – TEST-122 and TEST-130 (sign-in page message), evidence `tdd-nfr12-red.txt`, `tdd-nfr12-green.txt`. NFR-10: measured locally, Cloud Run run pending (Final, Issue #72, branch `final/72-nfr10`; see "NFR-10 status"). NFR-11: planned.
+Contract version 1.5 (2026-12-12; staging integration of NFR-12 #71, NFR-10 #72 and NFR-11 #73) · Planned for Deliverable 3 · NFR-10, NFR-11, NFR-12
+Status: **NFR-12 implemented and tested (Final, Issue #71, branch `final/71-nfr12`)**: AC-86 by TEST-120 – TEST-122 and TEST-130 (sign-in page message), evidence `tdd-nfr12-red.txt`, `tdd-nfr12-green.txt`. NFR-10: measured locally, Cloud Run run pending (Final, Issue #72, branch `final/72-nfr10`; see "NFR-10 status"). NFR-11: measured on the pages of N-1, not yet closed (Final, Issue #73, branch `final/73-nfr11`; see "NFR-11 measurement").
 
 | Requirement | Design | Acceptance criterion (planned) | Verification |
 |---|---|---|---|
@@ -20,6 +20,24 @@ After the final Cloud Run deployment, run the smoke script against the approved 
 $env:PERF_BASE_URL = "https://<Cloud Run service>.run.app"
 python scripts/perf_smoke.py --allow-cloud-run
 ```
+
+## NFR-11 measurement (version 1.1, 2026-11-29, before the checks were written, Issue #73)
+
+These fix how AC-88 and the SRS target of NFR-11 are measured. The criteria are unchanged.
+
+| # | Topic | Measurement |
+|---|---|---|
+| N-1 | Pages | Sign in, Overview, Accounts (also with the new-account and opening-balance forms open), New transaction (two lines), Transaction saved, History, Transaction detail (also with delete confirmation), Edit transaction, Loans, Change password, Users (Administrator). Pages that reach `staging` later are added before the fixes are verified. |
+| N-2 | Widths | 390, 834 and 1280 px (SRS NFR-11). The page itself must not scroll sideways at any of them (AC-88 names 390 px). A wide data table may scroll inside its own card (Issue #60). Each key control of the page must be visible inside the screen width after scrolling to it. |
+| N-3 | axe | axe-core rules tagged WCAG 2.0 and 2.1, levels A and AA (includes text contrast 4.5:1). A finding of impact **serious** or **critical** fails; lower impacts are listed in the output. |
+| N-4 | Keyboard | Every visible, enabled control of each page receives focus with the Tab key, and the main journey (sign in, create an account, set its opening balance, record a split payment, view it, delete it, sign out) completes with the keyboard only, at 390 and 1280 px. |
+| N-5 | Non-text contrast (version 1.2; selected state added in 1.3) | Found by manual inspection after the first run, not by axe: the favourite star is a control icon and needs 3:1 against its background, unselected (1.2) and selected (1.3), at rest, hovered and focused, (WCAG 2.1, 1.4.11). Checked by computing the colour ratio in the browser. |
+
+**NFR-11 status (2026-11-29):** checks written (`e2e/nfr11.spec.ts`), not yet met. First run on the unchanged user interface (`68c240d`, `tdd-nfr11-red.txt`): 38 passed, 3 failed — sideways page scroll at 390 px on Accounts with the forms open, Loans and Users. No serious or critical axe finding and no keyboard finding on the pages of N-1. New development dependency, tests only: `@axe-core/playwright` 4.12.1 (root `package.json`).
+
+**NFR-11 status after the style fix (`a123373`, 2026-11-29):** the checks pass on the pages of N-1 (42 passed, `tdd-nfr11-green.txt`). At 390 px the tables on Accounts, Loans and Users scroll inside their cards (N-2); the unselected favourite star is 3.6:1. Not yet verified: Reports, the new Administrator user form and the account delete confirmation (after they reach `staging`). NFR-11 is not closed until then.
+
+**Selected favourite star (2026-11-29):** `#d29b00` (2.49:1) changed to `#a87b00` (3.82:1 on white, also hovered and focused); the unselected star stays 3.66:1. Client 27 and end-to-end 51 passed (`tdd-nfr11-green-star.txt`). The open pages listed above are still to be verified.
 
 ## NFR-12 rules (clarified in v1.1, Issue #71)
 
@@ -60,4 +78,5 @@ Order in `POST /api/auth/login`:
 | 1.2 (#71) | 2026-11-29 | NFR-12 implemented (Issue #71); status line added. No rule changed. |
 | 1.3 (#71) | 2026-11-29 | PM decision: the sign-in page shows the server's 429 message instead of the generic error (was "page unchanged" in v1.1). TEST-130 added. |
 | 1.4 (#72) | 2026-11-29 | NFR-10 status added (Issue #72): the local reference-laptop measurement and how to run the smoke script against Cloud Run. No rule changed. |
+| 1.4 (#73) | 2026-11-29 | The selected-state criterion (N-5) and its TEST-128 extension were added in commit `33cfbc8` together with the RED record; the test design for this extension was not committed separately, and the RED run was made before that commit. The failing run is preserved in `tdd-nfr11-red-star-selected.txt`. |
 | 1.5 | 2026-12-12 | Staging integration of the parallel Final branches; each branch's own version rows are kept and labelled with its Issue. |

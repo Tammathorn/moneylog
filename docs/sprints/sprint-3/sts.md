@@ -1,6 +1,6 @@
 # Sprint 3 — Software Test Specification (progress)
 
-Version 1.6 (2026-12-12). Levels as in Sprint 2. Implemented in D2: F-16 FR-22. Final: DEF-02 (#63), F-16 FR-21 (#69), F-17 NFR-12 (#71), F-15 (#70), NFR-10 (#72).
+Version 1.6 (2026-12-12). Levels as in Sprint 2. Implemented in D2: F-16 FR-22. Final: DEF-02 (#63), F-16 FR-21 (#69), F-17 NFR-12 (#71), F-15 (#70), NFR-10 (#72), NFR-11 (#73).
 
 | Test | AC | Lvl | Precondition / input | Action | Expected result | File |
 |---|---|---|---|---|---|---|
@@ -68,6 +68,22 @@ controlled by an injected clock (unit) or a faked `Date` (API); no real waiting.
 | TEST-125 | AC-87 | M | isolated local/test database; synthetic `@moneylog.test` user from environment | Run performance-data generator | Exactly 2,000 synthetic transactions for one user; prints database version; remote/non-test targets refused | server/scripts/seed-perf.ts |
 | TEST-126 | AC-87 | M | local API with TEST-125 data; synthetic login values in environment | Sign in; issue 50 `GET /api/summary` and 50 `GET /api/transactions` requests | Prints count, p50, p95 and max per endpoint; PASS only when each p95 is < 500 ms; measurement, not TDD | scripts/perf_smoke.py |
 
+### NFR-11 (Issue #73)
+
+Test design before any user-interface change. Measurement rules N-1 – N-4 are in `F-17-hardening.md`. The checks are written to fail on every page that does not meet NFR-11.
+
+RED (2026-11-29, `68c240d`, `tdd-nfr11-red.txt`): 38 passed, 3 failed (TEST-127 on three pages at 390 px). TEST-128 and TEST-129 passed on the unchanged user interface. The star-contrast check added to TEST-128 failed at 2.50:1 (`tdd-nfr11-red-star.txt`).
+GREEN (2026-11-29, `a123373`): 42 passed (`tdd-nfr11-green.txt`). Full run: server 219, client 27, end-to-end 51 passed, 0 failed, 0 skipped (`tdd-nfr11-full.txt`).
+Selected star (2026-11-29): RED on `33cfbc8`'s check, 2.49:1 (`tdd-nfr11-red-star-selected.txt`); GREEN with the colour fix, selected 3.82:1 and unselected 3.66:1; client 27 and end-to-end 51 passed, 0 failed, 0 skipped (`tdd-nfr11-green-star.txt`).
+Still to add: Reports, the new Administrator user form and the account delete confirmation, once they are on `staging`.
+
+| Test | AC | Lvl | Precondition / input | Action | Expected result | File |
+|---|---|---|---|---|---|---|
+| TEST-127 | AC-88, NFR-11 | E | seeded users; bob with income, a split card purchase, a loan and a borrowing (removed afterwards) | open every page of N-1 at 390, 834 and 1280 px | no sideways page scroll (a wide table may scroll inside its own card, N-2); every key control visible inside the width | e2e/nfr11.spec.ts |
+| TEST-128 | AC-88, NFR-11 | E | as TEST-127 | run axe (WCAG 2.0/2.1 A, AA) on every page at the three widths | no serious or critical finding. Added after the first run (N-5, manual finding): the favourite star on History has at least 3:1 contrast, unselected and (version 1.4) selected, at rest, hovered and focused | e2e/nfr11.spec.ts |
+| TEST-129 | AC-88, NFR-11 | E | as TEST-127; a temporary account for the journey (removed afterwards) | Tab through every page; do the main journey with the keyboard only at 390 and 1280 px | every control receives focus; the journey completes | e2e/nfr11.spec.ts |
+
+
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-26 | Test design before implementation of FR-22. |
@@ -76,6 +92,10 @@ controlled by an injected clock (unit) or a faked `Date` (API); no real waiting.
 | 1.2 (#69) | 2026-11-29 | Added TEST-107 – TEST-112 (F-16 FR-21, Issue #69) before implementation. |
 | 1.2 (#70) | 2026-11-29 | F-15 test design TEST-113 – TEST-119 (#70), before implementation. |
 | 1.2 (#72) | 2026-11-29 | Added NFR-10 TEST-125 and TEST-126 measurement design. |
+| 1.2 (#73) | 2026-11-29 | NFR-11 test design TEST-127 – TEST-129 (#73), before the checks. |
 | 1.3 (#71) | 2026-11-29 | Added TEST-120 – TEST-122 (F-17 NFR-12, Issue #71) before implementation. |
+| 1.3 (#73) | 2026-11-29 | TEST-128 extended with the favourite-star contrast check (N-5), before the style fixes. |
 | 1.4 (#71) | 2026-11-29 | Added TEST-130 (sign-in page shows the 429 message, NFR-12, Issue #71) before implementation. |
+| 1.4 (#73) | 2026-11-29 | TEST-128 star-contrast check extended to the selected state (N-5), before the colour fix. |
+| 1.5 (#73) | 2026-11-29 | Note on 1.4: The selected-state criterion (N-5) and its TEST-128 extension were added in commit `33cfbc8` together with the RED record; the test design for this extension was not committed separately, and the RED run was made before that commit. The failing run is preserved in `tdd-nfr11-red-star-selected.txt`. |
 | 1.6 | 2026-12-12 | Staging integration of the parallel Final branches; each branch's own version rows are kept and labelled with its Issue. |
