@@ -1,7 +1,7 @@
 # F-17 Product hardening
 
-Contract version 1.5 (2026-12-12; staging integration of NFR-12 #71, NFR-10 #72 and NFR-11 #73) · Planned for Deliverable 3 · NFR-10, NFR-11, NFR-12
-Status: **NFR-12 implemented and tested (Final, Issue #71, branch `final/71-nfr12`)**: AC-86 by TEST-120 – TEST-122 and TEST-130 (sign-in page message), evidence `tdd-nfr12-red.txt`, `tdd-nfr12-green.txt`. NFR-10: measured locally, Cloud Run run pending (Final, Issue #72, branch `final/72-nfr10`; see "NFR-10 status"). NFR-11: measured on the pages of N-1, not yet closed (Final, Issue #73, branch `final/73-nfr11`; see "NFR-11 measurement").
+Contract version 1.6 (2026-12-12; staging integration of NFR-12 #71, NFR-10 #72 and NFR-11 #73) · Planned for Deliverable 3 · NFR-10, NFR-11, NFR-12
+Status: **NFR-12 implemented and tested (Final, Issue #71, branch `final/71-nfr12`)**: AC-86 by TEST-120 – TEST-122 and TEST-130 (sign-in page message), evidence `tdd-nfr12-red.txt`, `tdd-nfr12-green.txt`. NFR-10: measured locally, Cloud Run run pending (Final, Issue #72, branch `final/72-nfr10`; see "NFR-10 status"). NFR-11: met on all pages, including the Final screens (PR #82; TEST-131–133; see final status below).
 
 | Requirement | Design | Acceptance criterion (planned) | Verification |
 |---|---|---|---|
@@ -38,6 +38,8 @@ These fix how AC-88 and the SRS target of NFR-11 are measured. The criteria are 
 **NFR-11 status after the style fix (`a123373`, 2026-11-29):** the checks pass on the pages of N-1 (42 passed, `tdd-nfr11-green.txt`). At 390 px the tables on Accounts, Loans and Users scroll inside their cards (N-2); the unselected favourite star is 3.6:1. Not yet verified: Reports, the new Administrator user form and the account delete confirmation (after they reach `staging`). NFR-11 is not closed until then.
 
 **Selected favourite star (2026-11-29):** `#d29b00` (2.49:1) changed to `#a87b00` (3.82:1 on white, also hovered and focused); the unselected star stays 3.66:1. Client 27 and end-to-end 51 passed (`tdd-nfr11-green-star.txt`). The open pages listed above are still to be verified.
+
+**NFR-11 status after Final follow-up (2026-12-12): met for all pages.** TEST-131 covers Reports; TEST-132 covers the Admin new-user form, temporary-password panel and forced-change notice; TEST-133 covers account Delete confirmation. The follow-up checks cover responsive widths and axe findings; evidence is `tdd-nfr11-followup-green.txt` and `tdd-nfr11-followup-full.txt` (PR #82, CI green, merged to staging `e504098`).
 
 ## NFR-12 rules (clarified in v1.1, Issue #71)
 
@@ -80,3 +82,4 @@ Order in `POST /api/auth/login`:
 | 1.4 (#72) | 2026-11-29 | NFR-10 status added (Issue #72): the local reference-laptop measurement and how to run the smoke script against Cloud Run. No rule changed. |
 | 1.4 (#73) | 2026-11-29 | The selected-state criterion (N-5) and its TEST-128 extension were added in commit `33cfbc8` together with the RED record; the test design for this extension was not committed separately, and the RED run was made before that commit. The failing run is preserved in `tdd-nfr11-red-star-selected.txt`. |
 | 1.5 | 2026-12-12 | Staging integration of the parallel Final branches; each branch's own version rows are kept and labelled with its Issue. |
+| 1.6 | 2026-12-12 | NFR-11 follow-up: Final screens checked, PR #82. |
