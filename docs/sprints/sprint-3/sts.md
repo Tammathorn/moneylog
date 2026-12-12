@@ -86,7 +86,9 @@ Still to add: Reports, the new Administrator user form and the account delete co
 
 ### NFR-11 follow-up (Issue #73)
 
-Test design before any run. #79 closed NFR-11 for the pages that existed when it was written. The Final branches added more screens; the checks below cover them with the same rules (N-1 – N-4 in `F-17-hardening.md`: widths 390, 834 and 1280 px; axe with WCAG 2.0/2.1 A and AA; serious and critical findings fail). The screens are added to `e2e/nfr11.spec.ts` next to the existing ones; no existing check changes. Until these checks pass, NFR-11 is not claimed for these screens.
+Test design before any run. #79 closed NFR-11 for the pages that existed when it was written. The Final branches added more screens; the checks below cover them with the same rules (N-1 – N-4 in `F-17-hardening.md`: widths 390, 834 and 1280 px; axe with WCAG 2.0/2.1 A and AA; serious and critical findings fail). The screens are added to `e2e/nfr11.spec.ts` next to the existing ones; no existing check changes. NFR-11 is not claimed for these screens until these checks pass (see Results).
+
+Results (2026-12-12): the 10 new checks (five screens, two checks each) passed on the unchanged user interface, so there was no RED run and no style change (`tdd-nfr11-followup-run.txt`). The first run failed on one wrong locator in the new Delete-confirmation check itself (the confirming button's accessible name is "Confirm delete <account>"); the locator was corrected and the run is kept as `tdd-nfr11-followup-run1-locator.txt`. Full run on the final commit: server 252, client 38, end-to-end 61 passed, 0 failed, 0 skipped (`tdd-nfr11-followup-full.txt`). At 390 px the monthly report table scrolls inside its card (N-2 allows this). No serious or critical axe finding on any of the five screens at the three widths.
 
 | Test | AC | Lvl | Precondition / input | Action | Expected result | File |
 |---|---|---|---|---|---|---|
