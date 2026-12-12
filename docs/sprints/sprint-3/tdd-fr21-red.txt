@@ -1,0 +1,613 @@
+# F-16 FR-21 (Issue #69) RED - branch final/69-fr21, code = staging 7ffc4c6 + tests + RED stub server/src/domain/new-user.ts (returns empty values)
+# Date: 2026-11-29 20:40 ICT. Expected: every new test fails on an assertion (route missing -> 404, stub values, UI missing).
+# The two 'no flag / no redirect' regression checks pass already, as designed. DOM dumps cut at 600 chars (DEBUG_PRINT_LIMIT).
+
+## Server
+$ cd server && npx vitest run --reporter=verbose tests/unit/new-user.test.ts tests/api/admin-create-user.api.test.ts
+
+ RUN  v2.1.9 <repo>/server
+
+ × tests/api/admin-create-user.api.test.ts > POST /api/admin/users > TEST-108 creates a user, stores only the hash and returns the temporary password once (AC-81)
+   → expected 404 to be 201 // Object.is equality
+ × tests/api/admin-create-user.api.test.ts > POST /api/admin/users > TEST-109 bad input is 400 with fields; a taken e-mail (any case) is 409; nothing is created (AC-81)
+   → {"email":"not-an-email","displayName":"Carol"}: expected 404 to be 400 // Object.is equality
+ ✓ tests/api/admin-create-user.api.test.ts > POST /api/admin/users > TEST-110 anonymous is 401 and a User is 403; no user is created (AC-81, BR-20)
+ × tests/api/admin-create-user.api.test.ts > forced password change > TEST-111 a new user can only change the password until it is changed; the change clears the flag (AC-81)
+   → expected 404 to be 201 // Object.is equality
+ ✓ tests/api/admin-create-user.api.test.ts > forced password change > TEST-111 a normal user has no flag and is not gated (AC-81 regression) 2195ms
+ × tests/unit/new-user.test.ts > TEST-107 generateTemporaryPassword (AC-81) > uses 56 unambiguous characters
+   → expected '' to have a length of 56 but got +0
+ × tests/unit/new-user.test.ts > TEST-107 generateTemporaryPassword (AC-81) > makes 16-character passwords from the alphabet that pass the policy and never repeat
+   → expected '' to have a length of 16 but got +0
+ × tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > trims and lower-cases the e-mail, trims the name and sets role USER
+   → expected { ok: false, fields: {} } to deeply equal { ok: true, value: { …(3) } }
+ × tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"not-an-email","displayName":"Carol"} with a email error
+   → expected [] to deeply equal [ 'email' ]
+ × tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"a b@moneylog.test","displayName":"Carol"} with a email error
+   → expected [] to deeply equal [ 'email' ]
+ × tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@mail.test","displayName":"Carol"} with a email error
+   → expected [] to deeply equal [ 'email' ]
+ × tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":42,"displayName":"Carol"} with a email error
+   → expected [] to deeply equal [ 'email' ]
+ × tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"c@moneylog.test","displayName":"   "} with a displayName error
+   → expected [] to deeply equal [ 'displayName' ]
+ × tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"c@moneylog.test","displayName":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"} with a displayName error
+   → expected [] to deeply equal [ 'displayName' ]
+ × tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"c@moneylog.test"} with a displayName error
+   → expected [] to deeply equal [ 'displayName' ]
+ × tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"c@moneylog.test","displayName":"Carol","role":"ADMIN"} with a role error
+   → expected [] to deeply equal [ 'role' ]
+ × tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > reports every bad field together, also for a missing body
+   → expected { ok: false, fields: {} } to deeply equal { ok: false, fields: { …(2) } }
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/api/admin-create-user.api.test.ts > POST /api/admin/users > TEST-108 creates a user, stores only the hash and returns the temporary password once (AC-81)
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/api/admin-create-user.api.test.ts:25:24
+     23|     const email = freshEmail();
+     24|     const res = await create({ email: `  ${email.toUpperCase()} `, dis…
+     25|     expect(res.status).toBe(201);
+       |                        ^
+     26|     expect(res.headers["cache-control"]).toBe("no-store");
+     27|     expect(Object.keys(res.body).sort()).toEqual(["temporaryPassword",…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  tests/api/admin-create-user.api.test.ts > POST /api/admin/users > TEST-109 bad input is 400 with fields; a taken e-mail (any case) is 409; nothing is created (AC-81)
+AssertionError: {"email":"not-an-email","displayName":"Carol"}: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ tests/api/admin-create-user.api.test.ts:60:48
+     58|     for (const [body, fields] of cases) {
+     59|       const res = await create(body);
+     60|       expect(res.status, JSON.stringify(body)).toBe(400);
+       |                                                ^
+     61|       expect(res.body.error.code).toBe("VALIDATION_FAILED");
+     62|       expect(Object.keys(res.body.error.fields).sort()).toEqual(fields…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  tests/api/admin-create-user.api.test.ts > forced password change > TEST-111 a new user can only change the password until it is changed; the change clears the flag (AC-81)
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/api/admin-create-user.api.test.ts:88:25
+     86|     const email = freshEmail();
+     87|     const made = await create({ email, displayName: "Carol New" });
+     88|     expect(made.status).toBe(201);
+       |                         ^
+     89|     const carol = request.agent(app);
+     90|     expect((await carol.post("/api/auth/login").send({ email, password…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  tests/unit/new-user.test.ts > TEST-107 generateTemporaryPassword (AC-81) > uses 56 unambiguous characters
+AssertionError: expected '' to have a length of 56 but got +0
+
+- Expected
++ Received
+
+- 56
++ 0
+
+ ❯ tests/unit/new-user.test.ts:8:36
+      6| describe("TEST-107 generateTemporaryPassword (AC-81)", () => {
+      7|   it("uses 56 unambiguous characters", () => {
+      8|     expect(TEMP_PASSWORD_ALPHABET).toHaveLength(56);
+       |                                    ^
+      9|     expect(new Set(TEMP_PASSWORD_ALPHABET).size).toBe(56);
+     10|     expect(TEMP_PASSWORD_ALPHABET).not.toMatch(/[IOlo01]/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  tests/unit/new-user.test.ts > TEST-107 generateTemporaryPassword (AC-81) > makes 16-character passwords from the alphabet that pass the policy and never repeat
+AssertionError: expected '' to have a length of 16 but got +0
+
+- Expected
++ Received
+
+- 16
++ 0
+
+ ❯ tests/unit/new-user.test.ts:16:18
+     14|     const made = Array.from({ length: 200 }, () => generateTemporaryPa…
+     15|     for (const pw of made) {
+     16|       expect(pw).toHaveLength(16);
+       |                  ^
+     17|       expect([...pw].every((c) => TEMP_PASSWORD_ALPHABET.includes(c)))…
+     18|       expect(checkNewPassword("some-other-current", pw).ok).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > trims and lower-cases the e-mail, trims the name and sets role USER
+AssertionError: expected { ok: false, fields: {} } to deeply equal { ok: true, value: { …(3) } }
+
+- Expected
++ Received
+
+  Object {
+-   "ok": true,
+-   "value": Object {
+-     "displayName": "Carol New",
+-     "email": "carol.new@moneylog.test",
+-     "role": "USER",
+-   },
++   "fields": Object {},
++   "ok": false,
+  }
+
+ ❯ tests/unit/new-user.test.ts:26:97
+     24| describe("TEST-107 checkNewUser (AC-81)", () => {
+     25|   it("trims and lower-cases the e-mail, trims the name and sets role U…
+     26|     expect(checkNewUser({ email: "  Carol.New@MoneyLog.Test ", display…
+       |                                                                                                 ^
+     27|       ok: true,
+     28|       value: { email: "carol.new@moneylog.test", displayName: "Carol N…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"not-an-email","displayName":"Carol"} with a email error
+ FAIL  tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"a b@moneylog.test","displayName":"Carol"} with a email error
+ FAIL  tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@mail.test","displayName":"Carol"} with a email error
+ FAIL  tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":42,"displayName":"Carol"} with a email error
+AssertionError: expected [] to deeply equal [ 'email' ]
+
+- Expected
++ Received
+
+- Array [
+-   "email",
+- ]
++ Array []
+
+ ❯ tests/unit/new-user.test.ts:46:46
+     44|     const r = checkNewUser(body);
+     45|     expect(r.ok).toBe(false);
+     46|     if (!r.ok) expect(Object.keys(r.fields)).toEqual([field]);
+       |                                              ^
+     47|   });
+     48| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"c@moneylog.test","displayName":"   "} with a displayName error
+ FAIL  tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"c@moneylog.test","displayName":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"} with a displayName error
+ FAIL  tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"c@moneylog.test"} with a displayName error
+AssertionError: expected [] to deeply equal [ 'displayName' ]
+
+- Expected
++ Received
+
+- Array [
+-   "displayName",
+- ]
++ Array []
+
+ ❯ tests/unit/new-user.test.ts:46:46
+     44|     const r = checkNewUser(body);
+     45|     expect(r.ok).toBe(false);
+     46|     if (!r.ok) expect(Object.keys(r.fields)).toEqual([field]);
+       |                                              ^
+     47|   });
+     48| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"c@moneylog.test","displayName":"Carol","role":"ADMIN"} with a role error
+AssertionError: expected [] to deeply equal [ 'role' ]
+
+- Expected
++ Received
+
+- Array [
+-   "role",
+- ]
++ Array []
+
+ ❯ tests/unit/new-user.test.ts:46:46
+     44|     const r = checkNewUser(body);
+     45|     expect(r.ok).toBe(false);
+     46|     if (!r.ok) expect(Object.keys(r.fields)).toEqual([field]);
+       |                                              ^
+     47|   });
+     48| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > reports every bad field together, also for a missing body
+AssertionError: expected { ok: false, fields: {} } to deeply equal { ok: false, fields: { …(2) } }
+
+- Expected
++ Received
+
+  Object {
+-   "fields": Object {
+-     "displayName": "Enter a name of 1 to 100 characters.",
+-     "email": "Enter a valid e-mail address.",
+-   },
++   "fields": Object {},
+    "ok": false,
+  }
+
+ ❯ tests/unit/new-user.test.ts:51:15
+     49|   it("reports every bad field together, also for a missing body", () =…
+     50|     const r = checkNewUser(undefined);
+     51|     expect(r).toEqual({ ok: false, fields: { email: "Enter a valid e-m…
+       |               ^
+     52|     const all = checkNewUser({ email: "x", displayName: "", role: "ADM…
+     53|     expect(all.ok === false && Object.keys(all.fields).sort()).toEqual…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ Test Files  2 failed (2)
+      Tests  15 failed | 2 passed (17)
+   Start at  20:40:59
+   Duration  17.07s (transform 232ms, setup 0ms, collect 724ms, tests 4.57s, environment 0ms, prepare 270ms)
+
+
+## Client
+$ cd client && npx vitest run --reporter=verbose tests/AdminUsers.test.tsx tests/ForcedPasswordChange.test.tsx
+
+ RUN  v2.1.9 <repo>/client
+
+stderr | tests/AdminUsers.test.tsx > TEST-49 users page (AC-42) > disables another user and shows the new status; no Disable on own row
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/ForcedPasswordChange.test.tsx > TEST-112 forced password change (AC-81) > sends a flagged user from every page to Change password, then lets them in after the change
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/AdminUsers.test.tsx > TEST-49 users page (AC-42) > disables another user and shows the new status; no Disable on own row
+ × tests/ForcedPasswordChange.test.tsx > TEST-112 forced password change (AC-81) > sends a flagged user from every page to Change password, then lets them in after the change 1034ms
+   → Unable to find role="heading" and name "Change password"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"
+        >
+          <a
+            aria-current="page"
+            class="active"
+            href="/"
+          [...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"
+        >
+          <a
+            aria-current="page"
+            class="active"
+            href="/"
+          [...
+ ✓ tests/ForcedPasswordChange.test.tsx > TEST-112 forced password change (AC-81) > does not redirect a user without the flag
+ × tests/AdminUsers.test.tsx > TEST-112 new user form (AC-81) > creates a User, shows the temporary password once and adds the row 1018ms
+   → Unable to find role="button" and name "New user"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"
+        >
+          <a
+            aria-current="page"
+            class="active"
+            href="/admin/users"
+ ...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"
+        >
+          <a
+            aria-current="page"
+            class="active"
+            href="/admin/users"
+ ...
+ × tests/AdminUsers.test.tsx > TEST-112 new user form (AC-81) > shows server field errors and a taken e-mail, and shows no password 1008ms
+   → Unable to find role="button" and name "New user"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"
+        >
+          <a
+            aria-current="page"
+            class="active"
+            href="/admin/users"
+ ...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"
+        >
+          <a
+            aria-current="page"
+            class="active"
+            href="/admin/users"
+ ...
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/AdminUsers.test.tsx > TEST-112 new user form (AC-81) > creates a User, shows the temporary password once and adds the row
+TestingLibraryElementError: Unable to find role="button" and name "New user"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"
+        >
+          <a
+            aria-current="page"
+            class="active"
+            href="/admin/users"
+ ...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"
+        >
+          <a
+            aria-current="page"
+            class="active"
+            href="/admin/users"
+ ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/AdminUsers.test.tsx:36:40
+     34|     });
+     35|     renderApp("/admin/users");
+     36|     await userEvent.click(await screen.findByRole("button", { name: "N…
+       |                                        ^
+     37|     await userEvent.type(screen.getByLabelText("E-mail"), "carol@money…
+     38|     await userEvent.type(screen.getByLabelText("Display name"), "Carol…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/AdminUsers.test.tsx > TEST-112 new user form (AC-81) > shows server field errors and a taken e-mail, and shows no password
+TestingLibraryElementError: Unable to find role="button" and name "New user"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"
+        >
+          <a
+            aria-current="page"
+            class="active"
+            href="/admin/users"
+ ...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"
+        >
+          <a
+            aria-current="page"
+            class="active"
+            href="/admin/users"
+ ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/AdminUsers.test.tsx:62:40
+     60|     });
+     61|     renderApp("/admin/users");
+     62|     await userEvent.click(await screen.findByRole("button", { name: "N…
+       |                                        ^
+     63|     await userEvent.type(screen.getByLabelText("E-mail"), "bob");
+     64|     await userEvent.type(screen.getByLabelText("Display name"), "Bob A…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/ForcedPasswordChange.test.tsx > TEST-112 forced password change (AC-81) > sends a flagged user from every page to Change password, then lets them in after the change
+TestingLibraryElementError: Unable to find role="heading" and name "Change password"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"
+        >
+          <a
+            aria-current="page"
+            class="active"
+            href="/"
+          [...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"
+        >
+          <a
+            aria-current="page"
+            class="active"
+            href="/"
+          [...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/ForcedPasswordChange.test.tsx:22:25
+     20|     });
+     21|     renderApp("/");
+     22|     expect(await screen.findByRole("heading", { name: "Change password…
+       |                         ^
+     23|     expect(screen.getByText(NOTICE)).toBeInTheDocument();
+     24| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 2 passed (5)
+   Start at  20:41:18
+   Duration  5.02s (transform 238ms, setup 809ms, collect 972ms, tests 3.25s, environment 2.56s, prepare 459ms)
+
+
