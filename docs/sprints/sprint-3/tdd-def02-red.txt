@@ -1,0 +1,409 @@
+
+> moneylog-client@0.1.0 test
+> vitest run tests/Accounts.test.tsx --reporter=verbose
+
+
+ RUN  v2.1.9 <repo>/client
+
+node.exe : stderr | tests/Accounts.test.tsx > TEST-20 accounts page (AC-17, BR-14) > formats balances in baht and 
+marks a negative cash balance
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (stderr | tests/...ve cash balance:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. 
+You can use the `v7_startTransition` future flag to opt-in early. For more information, see 
+https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the 
+`v7_relativeSplatPath` future flag to opt-in early. For more information, see 
+https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/Accounts.test.tsx > TEST-20 accounts page (AC-17, BR-14) > formats balances in baht and marks a negative cash balance
+ ✓ tests/Accounts.test.tsx > TEST-105 signed opening balance form (AC-90, AC-91) > sends a negative Cash opening and refuses a minus sign on a Loan account 758ms
+ ✓ tests/Accounts.test.tsx > TEST-67 account management on the Accounts page (AC-50) > creates an account and shows it in its type group 460ms
+ ✓ tests/Accounts.test.tsx > TEST-67 account management on the Accounts page (AC-50) > archives an account into the Archived section and restores it
+ × tests/Accounts.test.tsx > TEST-67 account management on the Accounts page (AC-50) > offers Delete only for unused accounts and shows the in-use error
+   → Unable to find an element with the text: Delete Temp? This cannot be undone.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"
+        >
+          <a
+            class=""
+            href="/"
+          >
+            Overview
+          </a>
+          <a
+            aria-current="page"
+            class="active"
+            href="/accounts"
+          >
+            Accounts
+          </a>
+          <a
+            class=""
+            href="/transactions/new"
+          >
+            New transaction
+          </a>
+          <a
+            class=""
+            href="/transactions"
+          >
+            History
+          </a>
+          <a
+            class=""
+            href="/loans"
+          >
+            Loans
+          </a>
+        </nav>
+        <div
+          class="who"
+        >
+          <span
+            data-testid="current-user"
+          >
+            Alice Chaiyo
+          </span>
+          <span
+            class="role"
+          >
+            User
+          </span>
+          <a
+            class="topbar-link"
+            href="/account/password"
+          >
+            Change password
+          </a>
+          <button
+            class="link"
+            type="button"
+          >
+            Sign out
+          </button>
+        </div>
+      </header>
+      <main
+        class="content"
+      >
+        <section>
+          <div
+            class="page-head"
+          >
+            <h1>
+              Accounts
+            </h1>
+            <button
+              class="primary"
+              type="button"
+            >
+              New account
+            </button>
+          </div>
+          <div
+            class="card"
+          >
+            <h2>
+              Expenses
+            </h2>
+            <table>
+              <tbody>
+                <tr>
+                  <td>
+                    Dining
+                  </td>
+                  <td
+                    class="num"
+                    data-testid="balance-Dining"
+                  >
+                    <span
+                      class="money"
+                    >
+                      ฿0.00
+                    </span>
+                  </td>
+                  <td
+                    class="actions"
+                  >
+                    <button
+                      aria-label="Rename Dining"
+                      class="link"
+                      type="button"
+                    >
+                      Rename
+                    </button>
+                    <button
+                      aria-label="Archive Dining"
+                      class="link"
+                      type="button"
+                    >
+                      Archive
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+      <footer
+        class="app-footer"
+      >
+        MoneyLog · Personal money logging · Lab 5 release proof · release 
+        <code
+          data-testid="release-commit"
+        >
+          0123456
+        </code>
+      </footer>
+    </div>
+  </div>
+</body>
+ × tests/Accounts.test.tsx > TEST-67 account management on the Accounts page (AC-50) > TEST-123 shows a visible Delete label and canceling confirmation sends no DELETE
+   → expect(element).not.toHaveClass("link")
+
+Expected the element not to have class:
+  link
+Received:
+  link danger
+ × tests/Accounts.test.tsx > TEST-67 account management on the Accounts page (AC-50) > TEST-124 deletes an unused account only after confirmation
+   → expected true to be false // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/Accounts.test.tsx > TEST-67 account management on the Accounts page (AC-50) > offers Delete only for 
+unused accounts and shows the in-use error
+TestingLibraryElementError: Unable to find an element with the text: Delete Temp? This cannot be undone.. This could 
+be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher 
+to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <span
+          class="brand"
+        >
+          MoneyLog
+        </span>
+        <nav
+          aria-label="Main"
+        >
+          <a
+            class=""
+            href="/"
+          >
+            Overview
+          </a>
+          <a
+            aria-current="page"
+            class="active"
+            href="/accounts"
+          >
+            Accounts
+          </a>
+          <a
+            class=""
+            href="/transactions/new"
+          >
+            New transaction
+          </a>
+          <a
+            class=""
+            href="/transactions"
+          >
+            History
+          </a>
+          <a
+            class=""
+            href="/loans"
+          >
+            Loans
+          </a>
+        </nav>
+        <div
+          class="who"
+        >
+          <span
+            data-testid="current-user"
+          >
+            Alice Chaiyo
+          </span>
+          <span
+            class="role"
+          >
+            User
+          </span>
+          <a
+            class="topbar-link"
+            href="/account/password"
+          >
+            Change password
+          </a>
+          <button
+            class="link"
+            type="button"
+          >
+            Sign out
+          </button>
+        </div>
+      </header>
+      <main
+        class="content"
+      >
+        <section>
+          <div
+            class="page-head"
+          >
+            <h1>
+              Accounts
+            </h1>
+            <button
+              class="primary"
+              type="button"
+            >
+              New account
+            </button>
+          </div>
+          <div
+            class="card"
+          >
+            <h2>
+              Expenses
+            </h2>
+            <table>
+              <tbody>
+                <tr>
+                  <td>
+                    Dining
+                  </td>
+                  <td
+                    class="num"
+                    data-testid="balance-Dining"
+                  >
+                    <span
+                      class="money"
+                    >
+                      ฿0.00
+                    </span>
+                  </td>
+                  <td
+                    class="actions"
+                  >
+                    <button
+                      aria-label="Rename Dining"
+                      class="link"
+                      type="button"
+                    >
+                      Rename
+                    </button>
+                    <button
+                      aria-label="Archive Dining"
+                      class="link"
+                      type="button"
+                    >
+                      Archive
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+      <footer
+        class="app-footer"
+      >
+        MoneyLog · Personal money logging · Lab 5 release proof · release 
+        <code
+          data-testid="release-commit"
+        >
+          0123456
+        </code>
+      </footer>
+    </div>
+  </div>
+</body>
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/Accounts.test.tsx:94:19
+     92|     expect(screen.queryByRole("button", { name: "Delete Dining" })).to…
+     93|     await userEvent.click(screen.getByRole("button", { name: "Delete T…
+     94|     expect(screen.getByText("Delete Temp? This cannot be undone.")).to…
+       |                   ^
+     95|     expect(calls.some((c) => c.key === "DELETE /api/accounts/4")).toBe…
+     96|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/Accounts.test.tsx > TEST-67 account management on the Accounts page (AC-50) > TEST-123 shows a visible 
+Delete label and canceling confirmation sends no DELETE
+Error: expect(element).not.toHaveClass("link")
+
+Expected the element not to have class:
+  link
+Received:
+  link danger
+ ❯ tests/Accounts.test.tsx:108:30
+    106|     expect(deleteButton).toHaveTextContent("Delete");
+    107|     expect(deleteButton).toHaveClass("danger");
+    108|     expect(deleteButton).not.toHaveClass("link");
+       |                              ^
+    109|     await userEvent.click(deleteButton);
+    110|     expect(screen.getByText("Delete Temp? This cannot be undone.")).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/Accounts.test.tsx > TEST-67 account management on the Accounts page (AC-50) > TEST-124 deletes an unused 
+account only after confirmation
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/Accounts.test.tsx:125:67
+    123|     renderApp("/accounts");
+    124|     await userEvent.click(await screen.findByRole("button", { name: "D…
+    125|     expect(calls.some((c) => c.key === "DELETE /api/accounts/4")).toBe…
+       |                                                                   ^
+    126|     await userEvent.click(screen.getByRole("button", { name: "Confirm …
+    127|     await waitFor(() => expect(calls.some((c) => c.key === "DELETE /ap…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+   Start at  20:35:17
+   Duration  4.63s (transform 211ms, setup 431ms, collect 471ms, tests 1.61s, environment 1.46s, prepare 250ms)
+
+

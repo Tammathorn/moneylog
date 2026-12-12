@@ -20,6 +20,7 @@ Status values: **Resolved** (fixed and re-tested), **Accepted** (approved change
 | CR-09 | Lab 6 UAT (partner team tests MoneyLog) | F-01 – F-08 | UAT plan and handoff ready (`docs/labs/lab-06/uat-plan.md`, PR #38); findings not yet received. | Each finding will be added here as DEF-xx with classification. | Pending | — | — |
 | CR-L7-01 | Lab 7 maintenance (requirement change), Issue #64 | BR-09, D-09, F-04, AC-19 | Users who start with an overdrawn bank/e-wallet account cannot record a negative Cash opening balance. | BR-09 rev. 3.0: Cash opening -10,000,000.00 to 10,000,000.00 THB; loans stay >= 0 (D-18). Contract first, then TDD. | Resolved | PR #66, release v0.3.0 `acab132` (moneylog-00008-tl6) | TEST-103-TEST-106 + regression in deploy run 46258824520 |
 | CR-10 | Lab 7 (see CR-L7-01) | BR-09, D-09, F-04, AC-19 | Lab 7 change: allow negative Cash opening balances within the BR-09 rev. 3.0 limit. | Implemented and deployed as CR-L7-01. | Resolved | PR #66, release v0.3.0 `acab132` (moneylog-00008-tl6) | TEST-103-TEST-106 + regression in deploy run 46258824520 |
+| DEF-02 | Lab 6 UAT (Issue #63, ISSUE-PARTNER-02) | F-09 account management | Unused accounts had an unreadable Delete button and were deleted without confirmation. | Show a readable Delete label and require account-named confirmation; Cancel makes no request. | Fixed in PR | PR to staging (branch `final/63-def02`) | Pending re-test after merge |
 
 ## 2. Approved baseline revisions
 
