@@ -1,6 +1,6 @@
 # MoneyLog — Requirements Traceability
 
-Version 3.0 (2026-12-12). One matrix for every baseline FR, BR and NFR, including the approved
+Version 3.1 (2026-12-12). One matrix for every baseline FR, BR and NFR, including the approved
 revisions of SRS 2.0 (marked *rev.*). Columns: requirement → feature/responsibility → sprint → AC or
 NFR verification → planned test → actual test file → result and version. "Pass" means executed
 and passed on the stated PR head or release; a PR-head pass is not a final-release-run result.
@@ -43,7 +43,7 @@ and passed on the stated PR head or release; a PR-head pass is not a final-relea
 | BR-07 | F-03 Balance engine | 1 | AC-15, AC-68 | TEST-17, TEST-24 – TEST-27, TEST-87 | balances.test.ts, loans.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
 | BR-08 | F-07 Income/expense only | 1 | AC-23, AC-35 | TEST-26, TEST-41, TEST-42 | summary.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
 | BR-09 | F-04 Opening rules | 1 | AC-19 | TEST-22 | accounts.api.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
-| BR-09 *rev. 3.0* | F-04 Opening rules (Lab 7, #64; CR-L7-01) | 1 (maint.) | AC-90, AC-91, AC-19 rev. 2 | TEST-103 - TEST-106, TEST-22 | accounts.api.test.ts, client/tests/Accounts.test.tsx | Pass - TEST-103 through TEST-106 + regression in deploy run 46258824520 |
+| BR-09 *rev. 3.0* | F-04 Opening rules (Lab 7, #64; CR-L7-01) | 1 (maint.) | AC-90, AC-91, AC-19 rev. 2 | TEST-103 - TEST-106, TEST-22 | accounts.api.test.ts, client/tests/Accounts.test.tsx | PASS — TEST-103–106 + regression; v0.3.0 / commit `acab132` (PR #67, deploy run 46258824520, revision `moneylog-00008-tl6`) |
 | BR-10 | F-05 Date range | 1 | AC-28 | TEST-33, TEST-34 | transaction-input.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
 | BR-11 | F-05 Text limits | 1 | AC-28 | TEST-33 | transaction-input.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
 | BR-12 | F-05/F-10 Atomic save/edit | 1 / 2 | AC-25, AC-30, AC-56 | TEST-29, TEST-36, TEST-74 | transactions.api.test.ts, transaction-correction.api.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5`; edit: Pass — `ffeead5` (local) + CI on PR |
@@ -65,9 +65,9 @@ and passed on the stated PR head or release; a PR-head pass is not a final-relea
 | NFR-04 | F-03 Exact money | 1 | AC-16 | TEST-18, TEST-19 | money.test.ts, balances.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
 | NFR-05 | F-05/F-10 Atomicity | 1 / 2 | AC-25, AC-30, AC-56 | TEST-29, TEST-36, TEST-74 | transactions.api.test.ts, transaction-correction.api.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
 | NFR-06 | F-02 Safe errors | 1 | AC-13 | TEST-15 | http-error.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
-| NFR-07 | F-14 Secrets/config | 2 | AC-73 | Lab 5 checks | `.env.example`, Secret Manager, Lab 5 Part 2 | Pass — Lab 5 |
-| NFR-08 | F-14 Durable storage | 2 | AC-74 | Lab 5 C-05; TEST-93 | `docs/labs/lab-05/deployment.md` §5 | PASS — Lab 5 restart/redeploy evidence. **PLANNED (v1.0.0 final run): post-deploy persistence check on the final candidate.** |
-| NFR-09 | F-14 Docker + GCP pipeline | 2 | AC-75 | Lab 5 C-01–C-06; TEST-93 | `.github/workflows/ci-docker.yml`, `.github/workflows/deploy.yml`, `scripts/smoke_test.py` | PASS — Lab 5 pipeline evidence. **PLANNED (v1.0.0 final run): final deploy/smoke checks after release.** |
+| NFR-07 | F-14 Secrets/config | 2 | AC-73 | Lab 5 checks | `.env.example`, Secret Manager, Lab 5 Part 2 | PASS — Lab 5; commit not recorded in the deployment evidence. |
+| NFR-08 | F-14 Durable storage | 2 | AC-74 | Lab 5 C-05; TEST-93 | `docs/labs/lab-05/deployment.md` §5 | PASS — C-05 data persisted across Lab 5 releases A/B and rollback/roll-forward (commits `af6efa2`, `161420e`); v0.3.0 final-candidate post-deploy persistence check remains PLANNED. |
+| NFR-09 | F-14 Docker + GCP pipeline | 2 | AC-75 | Lab 5 C-01–C-06; TEST-93 | `.github/workflows/ci-docker.yml`, `.github/workflows/deploy.yml`, `scripts/smoke_test.py` | PASS — Lab 5 pipeline/deploy evidence (commits `af6efa2`, `161420e`); v0.3.0 final deploy/smoke checks remain PLANNED. |
 | NFR-10 | F-17 Performance | 3 | AC-87: 2,000 transactions; 50 requests per endpoint; p95 <500 ms | TEST-125, TEST-126 | `scripts/perf_smoke.py`, `docs/sprints/sprint-3/nfr10-local.txt` | Local PASS: summary p95 62.33 ms; transactions p95 38.60 ms. **PLANNED (v1.0.0 final run): Cloud Run measurement after deployment.** PR #80 CI green, merged `2609a19`. |
 | NFR-11 | F-17 Responsive/accessible | 3 | AC-88: 390/834/1280 px, axe, keyboard; N-5 star contrast | TEST-127–129, TEST-131–133 | `e2e/nfr11.spec.ts`, `docs/sprints/sprint-3/tdd-nfr11-green.txt`, `docs/sprints/sprint-3/tdd-nfr11-followup-green.txt`, `docs/sprints/sprint-3/tdd-nfr11-followup-full.txt` | PASS (PR #82 head `fb9431e`; CI green; merged to staging `e504098`); all pages, including Reports, Admin new-user and temporary-password/forced-change screens, and account Delete confirmation. Earlier NFR-11 branch head: `bddbfc3`. |
 | NFR-12 | F-17 Sign-in rate limit | 3 | AC-86: 10 attempts/e-mail/15 min; next request 429 | TEST-120–122, TEST-130 | `server/tests/unit/rate-limit.test.ts`, `server/tests/api/login-rate-limit.api.test.ts`, `client/tests/LoginRateLimit.test.tsx` | PASS (PR #78 head `a5825ea`; CI green; merged to staging `2609a19`); in-memory counter is per instance and resets on restart. |
@@ -186,3 +186,4 @@ All other baseline FR/BR/NFR requirements have implemented behaviour with record
 | 1.0 | 2026-11-14 | Sprint 1 baseline matrix. |
 | 2.0 | 2026-11-26 | Sprint 2 complete and Sprint 3 progress: actual files and results for every row, AC status table, SRS 2.0 revisions, explicit gaps. |
 | 3.0 | 2026-12-12 | Updated F-15/F-16/F-17 and DEF-02 rows with merged PR evidence, added final-run PLANNED rows and named NFR-11 coverage gaps. No baseline requirement removed. |
+| 3.1 | 2026-12-12 | Added commit/tag references for BR-09 rev. 3.0 and Lab 5 NFR evidence; retained explicit planned final-release checks. |
