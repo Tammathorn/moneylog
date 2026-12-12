@@ -1,0 +1,21 @@
+﻿# NFR-10 local measurement (TEST-125 / TEST-126)
+Recorded ICT: 2026-11-29 21:20:42
+SRS target: 2,000 transactions for one user; 50 requests each to /api/summary and /api/transactions; p95 < 500 ms.
+Node: v24.14.0
+Database: isolated PostgreSQL 16 container on loopback; server version is recorded below.
+
+## Data generation
+
+> moneylog-server@0.1.0 db:seed:perf
+> tsx scripts/seed-perf.ts
+
+PERF_DATA database=moneylog_perf
+PERF_DATA users=1 transactions=2000 accounts=3
+PERF_DATA postgres=PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+
+## Smoke measurement
+SYSTEM os=Windows-11-10.0.26200-SP0 python=3.14.3 cpu=Intel64 Family 6 Model 170 Stepping 4, GenuineIntel logical_cpus=22
+TARGET host=127.0.0.1 requests_per_endpoint=50 p95_limit_ms=500
+PASS endpoint=/api/summary count=50 p50_ms=39.43 p95_ms=62.33 max_ms=69.95
+PASS endpoint=/api/transactions count=50 p50_ms=18.40 p95_ms=38.60 max_ms=39.78
+RESULT=PASS AC-87 (both endpoint p95 values < 500 ms)

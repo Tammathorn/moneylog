@@ -1,6 +1,6 @@
 # Sprint 3 — Software Test Specification (progress)
 
-Version 1.6 (2026-12-12). Levels as in Sprint 2. Implemented in D2: F-16 FR-22. Final: DEF-02 (#63), F-16 FR-21 (#69), F-17 NFR-12 (#71), F-15 (#70).
+Version 1.6 (2026-12-12). Levels as in Sprint 2. Implemented in D2: F-16 FR-22. Final: DEF-02 (#63), F-16 FR-21 (#69), F-17 NFR-12 (#71), F-15 (#70), NFR-10 (#72).
 
 | Test | AC | Lvl | Precondition / input | Action | Expected result | File |
 |---|---|---|---|---|---|---|
@@ -61,6 +61,13 @@ controlled by an injected clock (unit) or a faked `Date` (API); no real waiting.
 | TEST-122 | AC-86, BR-24 | A | a fresh user; an unknown e-mail; faked `Date` | 10 successful logins then an 11th; 10 logins to the unknown e-mail then an 11th; 15 bodies without a password then a valid login | successes count: 11th → 429; the unknown e-mail gets the same 429 body as the known one (no account enumeration); 400 shape errors are not counted (valid login → 200) | login-rate-limit.api.test.ts |
 | TEST-130 | AC-86, BR-24 | C | fetch mocked: login answers 429 `TOO_MANY_ATTEMPTS` | sign in as a known e-mail, then as an unknown e-mail | the alert shows the server's text "Too many sign-in attempts. Please try again later." (not the generic error), the same for both e-mails, without the e-mail or any hint that the account exists; the form stays | client/tests/LoginRateLimit.test.tsx |
 
+### NFR-10 (Issue #72)
+
+| Test | AC | Lvl | Precondition / input | Action | Expected result | File |
+|---|---|---|---|---|---|---|
+| TEST-125 | AC-87 | M | isolated local/test database; synthetic `@moneylog.test` user from environment | Run performance-data generator | Exactly 2,000 synthetic transactions for one user; prints database version; remote/non-test targets refused | server/scripts/seed-perf.ts |
+| TEST-126 | AC-87 | M | local API with TEST-125 data; synthetic login values in environment | Sign in; issue 50 `GET /api/summary` and 50 `GET /api/transactions` requests | Prints count, p50, p95 and max per endpoint; PASS only when each p95 is < 500 ms; measurement, not TDD | scripts/perf_smoke.py |
+
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-26 | Test design before implementation of FR-22. |
@@ -68,6 +75,7 @@ controlled by an injected clock (unit) or a faked `Date` (API); no real waiting.
 | 1.2 (#63) | 2026-11-29 | Added DEF-02 TEST-123 and TEST-124 component test design. |
 | 1.2 (#69) | 2026-11-29 | Added TEST-107 – TEST-112 (F-16 FR-21, Issue #69) before implementation. |
 | 1.2 (#70) | 2026-11-29 | F-15 test design TEST-113 – TEST-119 (#70), before implementation. |
+| 1.2 (#72) | 2026-11-29 | Added NFR-10 TEST-125 and TEST-126 measurement design. |
 | 1.3 (#71) | 2026-11-29 | Added TEST-120 – TEST-122 (F-17 NFR-12, Issue #71) before implementation. |
 | 1.4 (#71) | 2026-11-29 | Added TEST-130 (sign-in page shows the 429 message, NFR-12, Issue #71) before implementation. |
 | 1.6 | 2026-12-12 | Staging integration of the parallel Final branches; each branch's own version rows are kept and labelled with its Issue. |
