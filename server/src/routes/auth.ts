@@ -7,8 +7,12 @@ import { checkNewPassword } from "../domain/password-policy.js";
 import { clearedSessionCookie, createSession, sessionCookie } from "../lib/session.js";
 import { authOf, requireAuth } from "../middleware/auth.js";
 import { userIdentity } from "../lib/dto.js";
+import { createRateLimiter } from "../lib/rate-limit.js";
 
 export const authRouter = Router();
+
+// F-17 NFR-12: 10 sign-in attempts per e-mail per sliding 15 minutes, per server instance.
+const loginLimiter = createRateLimiter({ max: 10, windowMs: 15 * 60 * 1000 });
 
 // F-16 FR-21: the flag is in the identity only while a change is required (contract v1.1 §2a).
 const identity = (u: User) => (u.mustChangePassword ? { ...userIdentity(u), mustChangePassword: true } : userIdentity(u));
@@ -21,8 +25,16 @@ authRouter.post("/login", handle(async (req, res) => {
   if (typeof password !== "string" || !password) fields.password = "Enter your password.";
   if (Object.keys(fields).length) return sendValidation(res, fields);
 
+  // F-17 NFR-12 (AC-86): checked before the password; the key does not depend on the account existing (BR-24).
+  const key = email.trim().toLowerCase();
+  const limit = loginLimiter.hit(key);
+  if (!limit.allowed) {
+    res.setHeader("Retry-After", String(limit.retryAfterSeconds));
+    return sendError(res, 429, "TOO_MANY_ATTEMPTS", "Too many sign-in attempts. Please try again later.");
+  }
+
   const prisma = getPrisma();
-  const user = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
+  const user = await prisma.user.findUnique({ where: { email: key } });
   // verifyPassword always runs, so every failure costs the same time.
   const ok = verifyPassword(user?.passwordHash ?? null, password);
   if (!user || !ok || !user.isActive) {
