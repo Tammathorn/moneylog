@@ -2,6 +2,8 @@
 
 Personal Money and Expense Logging System, the CPE 334 group project (theme 7), Semester 1/2026.
 Team: Tammathorn Kananurak (67070503489, @Tammathorn) and Chakriwat Srivilai (67070503407, @GusGusxz).
+Documentation version 2.0 (2026-12-12); product/verification status is described for staging at
+`2609a19`, and remaining release checks are called out explicitly below and in `docs/remaining-work.md`.
 
 Users log payments and money received across cash, bank, credit-card, loan, income and expense
 accounts. MoneyLog keeps balances, debt, income/expense and history correct. An administrator
@@ -22,7 +24,11 @@ controls who can sign in but cannot see anyone's money.
 
 ## Stack
 
-Node 22, Express 4, TypeScript, Prisma 5 and PostgreSQL 16 for the API. React 18 with Vite 6 for the UI.
+Node 22+ for local development (Node 24 in the production image), Express 4, TypeScript, Prisma 5
+and PostgreSQL 16 for the API. React 18 with Vite 6 for the UI. Staging includes monthly reports,
+administrator-created users with a forced first password change, sign-in rate limiting, and the
+DEF-02 account-delete confirmation. See the feature inventory and traceability matrix for status
+and remaining verification gaps.
 Vitest, Supertest, Testing Library and Playwright 1.63 for the tests.
 
 ## Local setup
@@ -30,8 +36,8 @@ Vitest, Supertest, Testing Library and Playwright 1.63 for the tests.
 Prerequisites: Node 22+, PostgreSQL 16, for example in Docker:
 
 ```bash
-docker run --name moneylog-db -e POSTGRES_USER=moneylog -e POSTGRES_PASSWORD=moneylog \
-  -e POSTGRES_DB=moneylog -p 5432:5432 -d postgres:16
+docker run --name moneylog-db -e POSTGRES_USER=YOUR_LOCAL_USER -e POSTGRES_PASSWORD=YOUR_LOCAL_PASSWORD \
+  -e POSTGRES_DB=YOUR_LOCAL_DATABASE -p 5432:5432 -d postgres:16
 ```
 
 ```bash
@@ -40,23 +46,33 @@ npm install --prefix server
 npm install --prefix client
 npm install                               # Playwright (root)
 cd server && npx prisma migrate deploy && npm run db:seed && cd ..
+npm run build --prefix server
+npm run build --prefix client
 npm run dev --prefix server               # API on http://localhost:3000
 npm run dev --prefix client               # UI on http://localhost:5173
 ```
+
+To run the built API, use `npm run start --prefix server` after building and migrating. The Docker
+Compose production-image path is `cp .env.example .env` (replace all placeholders) followed by
+`docker compose up --build`; it runs migrations and seed before starting the app.
 
 ### Environment variables (`server/.env`, never committed)
 
 | Variable | Example | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `postgresql://moneylog:moneylog@localhost:5432/moneylog?schema=public` | PostgreSQL connection |
+| `DATABASE_URL` | `postgresql://<user>:<password>@<host>:<port>/<database>?schema=public` | PostgreSQL connection |
 | `PORT` | `3000` | API port |
 | `CLIENT_ORIGIN` | `http://localhost:5173` | Allowed `Origin` for writes (CSRF check) |
 | `COOKIE_SECURE` | `false` | `true` behind HTTPS (Cloud Run) |
 | `SERVE_CLIENT` | `false` | `true` in the Docker image: Express serves `client/dist` |
 | `APP_COMMIT_SHA` | `local` | Commit shown by `/api/version` (set by the image build) |
-| `ADMIN_PASSWORD` | *(your choice, 12+ chars)* | Seed only: password of `admin@moneylog.test` |
+| `ADMIN_PASSWORD` | `<local-admin-password-12+-chars>` | Seed only: password of `admin@moneylog.test` |
 | `SEED_DEMO_DATA` | `true` | Seed only: also create the demo users |
-| `DEMO_USER_PASSWORD` | *(your choice, 12+ chars)* | Seed only: password of the demo users |
+| `DEMO_USER_PASSWORD` | `<local-demo-password-12+-chars>` | Seed only: password of the demo users |
+
+Docker Compose also reads `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`,
+`ADMIN_PASSWORD`, `SEED_DEMO_DATA` and `DEMO_USER_PASSWORD` from the root `.env` file. Set every
+placeholder to a local value and never commit `.env`.
 
 ### Demo accounts (created by the seed, synthetic data)
 
@@ -67,7 +83,9 @@ npm run dev --prefix client               # UI on http://localhost:5173
 | `bob@moneylog.test` | USER | 10 seeded accounts, no transactions |
 | `dave@moneylog.test` | USER | Disabled: cannot sign in |
 
-The admin uses `ADMIN_PASSWORD`, and the demo users use `DEMO_USER_PASSWORD`. No real password is stored in Git. Deployment to GCP: `docs/labs/lab-05/deployment.md`.
+The admin uses `ADMIN_PASSWORD`, and the demo users use `DEMO_USER_PASSWORD`. No real password is
+stored in Git. Deployment to GCP follows `docs/labs/lab-05/deployment.md` and the approved release
+pipeline; do not deploy from local setup commands.
 
 ### Performance check
 
@@ -106,12 +124,20 @@ Each Issue gets a branch `feature/<n>-<slug>` from `staging` (Sprint 1 used `spr
 Its PR goes into `staging`; CI (`test-and-docker`) runs and the teammate reviews it. A release PR
 merges `staging` into `main`, which the ruleset `protect-main` allows only with one approval and a
 green `test-and-docker`. Every push to `main` builds the image, runs migrations, deploys to Cloud Run
-and smoke-tests `/api/version` (`.github/workflows/deploy.yml`). Releases: `v0.1.0` (Sprint 1),
-`v0.2.0` (Sprint 2 + Sprint 3 progress).
+and smoke-tests `/api/version` (`.github/workflows/deploy.yml`). The final-document staging baseline
+is `2609a19` (2026-12-12). Releases: `v0.1.0` (Sprint 1), `v0.2.0` (Sprint 2 + Sprint 3 progress),
+and `v0.3.0` (Lab 7 change).
 
 ### Docker
 
 ```bash
-cp .env.example .env           # set ADMIN_PASSWORD / DEMO_USER_PASSWORD locally
+cp .env.example .env           # replace every placeholder with your own local values
 docker compose up --build      # db + migrate/seed job + app on http://localhost:3000
 ```
+
+## Documentation history
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | 2026-11-14 | Initial project setup and usage notes. |
+| 2.0 | 2026-12-12 | Updated staged features, setup/build/run/test/migrate/seed/deploy guidance and safe local placeholders for the final v1.0.0 documentation. |

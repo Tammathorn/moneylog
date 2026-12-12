@@ -8,6 +8,7 @@
  viewBox="0.00 0.00 961.00 345.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 341)">
 <title>ERD</title>
+<!-- Updated 2026-12-12 for F-16: User.mustChangePassword records forced first change. -->
 <polygon fill="white" stroke="transparent" points="-4,4 -4,-341 957,-341 957,4 -4,4"/>
 <!-- User -->
 <g id="node1" class="node">
@@ -15,14 +16,15 @@
 <polygon fill="#1f5f8b" stroke="transparent" points="8.5,-195 8.5,-214 101.5,-214 101.5,-195 8.5,-195"/>
 <polygon fill="none" stroke="black" points="8.5,-195 8.5,-214 101.5,-214 101.5,-195 8.5,-195"/>
 <text text-anchor="start" x="41.5" y="-203" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">User</text>
-<polygon fill="none" stroke="black" points="8.5,-110 8.5,-195 101.5,-195 101.5,-110 8.5,-110"/>
+<polygon fill="none" stroke="black" points="8.5,-99 8.5,-195 101.5,-195 101.5,-99 8.5,-99"/>
 <text text-anchor="start" x="12.5" y="-183" font-family="Helvetica,sans-Serif" font-size="10.00">id PK</text>
 <text text-anchor="start" x="12.5" y="-172" font-family="Helvetica,sans-Serif" font-size="10.00">email UNIQUE</text>
 <text text-anchor="start" x="12.5" y="-161" font-family="Helvetica,sans-Serif" font-size="10.00">displayName</text>
 <text text-anchor="start" x="12.5" y="-150" font-family="Helvetica,sans-Serif" font-size="10.00">role USER|ADMIN</text>
 <text text-anchor="start" x="12.5" y="-139" font-family="Helvetica,sans-Serif" font-size="10.00">passwordHash</text>
 <text text-anchor="start" x="12.5" y="-128" font-family="Helvetica,sans-Serif" font-size="10.00">isActive</text>
-<text text-anchor="start" x="12.5" y="-117" font-family="Helvetica,sans-Serif" font-size="10.00">createdAt</text>
+<text text-anchor="start" x="12.5" y="-117" font-family="Helvetica,sans-Serif" font-size="8.00">mustChangePassword</text>
+<text text-anchor="start" x="12.5" y="-106" font-family="Helvetica,sans-Serif" font-size="10.00">createdAt</text>
 </g>
 <!-- Session -->
 <g id="node2" class="node">
