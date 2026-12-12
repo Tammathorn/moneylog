@@ -1,0 +1,71 @@
+# F-16 FR-21 (Issue #69) GREEN - branch final/69-fr21, implementation commit 4125057
+# Date: 2026-11-29 20:45 ICT
+# Same tests as tdd-fr21-red.txt: server 17 passed, client 5 passed.
+
+## Server
+$ cd server && npx vitest run --reporter=verbose tests/unit/new-user.test.ts tests/api/admin-create-user.api.test.ts
+
+ RUN  v2.1.9 <repo>/server
+
+ âœ“ tests/api/admin-create-user.api.test.ts > POST /api/admin/users > TEST-108 creates a user, stores only the hash and returns the temporary password once (AC-81)
+ âœ“ tests/api/admin-create-user.api.test.ts > POST /api/admin/users > TEST-109 bad input is 400 with fields; a taken e-mail (any case) is 409; nothing is created (AC-81)
+ âœ“ tests/api/admin-create-user.api.test.ts > POST /api/admin/users > TEST-110 anonymous is 401 and a User is 403; no user is created (AC-81, BR-20)
+ âœ“ tests/api/admin-create-user.api.test.ts > forced password change > TEST-111 a new user can only change the password until it is changed; the change clears the flag (AC-81) 2396ms
+ âœ“ tests/api/admin-create-user.api.test.ts > forced password change > TEST-111 a normal user has no flag and is not gated (AC-81 regression)
+ âœ“ tests/unit/new-user.test.ts > TEST-107 generateTemporaryPassword (AC-81) > uses 56 unambiguous characters
+ âœ“ tests/unit/new-user.test.ts > TEST-107 generateTemporaryPassword (AC-81) > makes 16-character passwords from the alphabet that pass the policy and never repeat
+ âœ“ tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > trims and lower-cases the e-mail, trims the name and sets role USER
+ âœ“ tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"not-an-email","displayName":"Carol"} with a email error
+ âœ“ tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"a b@moneylog.test","displayName":"Carol"} with a email error
+ âœ“ tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@mail.test","displayName":"Carol"} with a email error
+ âœ“ tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":42,"displayName":"Carol"} with a email error
+ âœ“ tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"c@moneylog.test","displayName":"   "} with a displayName error
+ âœ“ tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"c@moneylog.test","displayName":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"} with a displayName error
+ âœ“ tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"c@moneylog.test"} with a displayName error
+ âœ“ tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > rejects {"email":"c@moneylog.test","displayName":"Carol","role":"ADMIN"} with a role error
+ âœ“ tests/unit/new-user.test.ts > TEST-107 checkNewUser (AC-81) > reports every bad field together, also for a missing body
+
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Start at  20:45:14
+   Duration  17.32s (transform 228ms, setup 0ms, collect 731ms, tests 5.13s, environment 0ms, prepare 286ms)
+
+
+## Client
+$ cd client && npx vitest run --reporter=verbose tests/AdminUsers.test.tsx tests/ForcedPasswordChange.test.tsx
+
+ RUN  v2.1.9 <repo>/client
+
+stderr | tests/AdminUsers.test.tsx > TEST-49 users page (AC-42) > disables another user and shows the new status; no Disable on own row
+âš ï¸ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+âš ï¸ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/ForcedPasswordChange.test.tsx > TEST-112 forced password change (AC-81) > sends a flagged user from every page to Change password, then lets them in after the change
+âš ï¸ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+âš ï¸ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ âœ“ tests/AdminUsers.test.tsx > TEST-49 users page (AC-42) > disables another user and shows the new status; no Disable on own row
+ âœ“ tests/AdminUsers.test.tsx > TEST-112 new user form (AC-81) > creates a User, shows the temporary password once and adds the row 743ms
+ âœ“ tests/ForcedPasswordChange.test.tsx > TEST-112 forced password change (AC-81) > sends a flagged user from every page to Change password, then lets them in after the change 1242ms
+ âœ“ tests/ForcedPasswordChange.test.tsx > TEST-112 forced password change (AC-81) > does not redirect a user without the flag
+ âœ“ tests/AdminUsers.test.tsx > TEST-112 new user form (AC-81) > shows server field errors and a taken e-mail, and shows no password 789ms
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  20:45:34
+   Duration  4.39s (transform 229ms, setup 779ms, collect 924ms, tests 2.97s, environment 2.39s, prepare 476ms)
+
+
+
+# Full suites at 4125057 (same run, PM TESTLOCK held; private PostgreSQL 16 container)
+## Full server suite
+$ cd server && npx vitest run
+ Test Files  28 passed (28)
+      Tests  236 passed (236)
+## Full client suite
+$ cd client && npx vitest run
+ Test Files  10 passed (10)
+      Tests  31 passed (31)
+## Playwright E2E
+$ cd . && npx playwright test
+  9 passed (33.7s)

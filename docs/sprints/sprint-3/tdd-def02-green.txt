@@ -1,0 +1,24 @@
+
+> moneylog-client@0.1.0 test
+> vitest run tests/Accounts.test.tsx --reporter=verbose
+
+
+ RUN  v2.1.9 <repo>/client
+
+stderr | tests/Accounts.test.tsx > TEST-20 accounts page (AC-17, BR-14) > formats balances in baht and marks a negative cash balance
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/Accounts.test.tsx > TEST-20 accounts page (AC-17, BR-14) > formats balances in baht and marks a negative cash balance
+ ✓ tests/Accounts.test.tsx > TEST-105 signed opening balance form (AC-90, AC-91) > sends a negative Cash opening and refuses a minus sign on a Loan account 739ms
+ ✓ tests/Accounts.test.tsx > TEST-67 account management on the Accounts page (AC-50) > creates an account and shows it in its type group 460ms
+ ✓ tests/Accounts.test.tsx > TEST-67 account management on the Accounts page (AC-50) > archives an account into the Archived section and restores it
+ ✓ tests/Accounts.test.tsx > TEST-67 account management on the Accounts page (AC-50) > offers Delete only for unused accounts and shows the in-use error
+ ✓ tests/Accounts.test.tsx > TEST-67 account management on the Accounts page (AC-50) > TEST-123 shows a visible Delete label and canceling confirmation sends no DELETE
+ ✓ tests/Accounts.test.tsx > TEST-67 account management on the Accounts page (AC-50) > TEST-124 deletes an unused account only after confirmation
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  20:48:29
+   Duration  4.35s (transform 198ms, setup 376ms, collect 424ms, tests 1.75s, environment 1.17s, prepare 219ms)
+
