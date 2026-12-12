@@ -9,18 +9,21 @@ const WRITE = { headers: { Origin: BASE } };
 const USER = "bob@moneylog.test";
 const ADMIN = "admin@moneylog.test";
 
-type Who = "user" | "admin" | null;
+type Who = "user" | "admin" | "forced" | null;
 type State = Awaited<ReturnType<APIRequestContext["storageState"]>>;
 const sessions = new Map<string, { api: APIRequestContext; state: State }>();
 const created: number[] = [];
 let detailId = 0;
+let spareId = 0; // TEST-133: an unused account, so that the Delete confirmation can be opened
+let forced: { email: string; password: string } | null = null; // TEST-132: a user who must still change the temporary password
+let newUsers = 0;
 
 // One API session per user and worker; pages reuse its cookie instead of signing in each time.
-async function session(email: string) {
+async function session(email: string, password = PASSWORD) {
   let s = sessions.get(email);
   if (!s) {
     const api = await request.newContext({ baseURL: BASE });
-    const res = await api.post("/api/auth/login", { ...WRITE, data: { email, password: PASSWORD } });
+    const res = await api.post("/api/auth/login", { ...WRITE, data: { email, password } });
     expect(res.status(), `sign in ${email}`).toBe(200);
     s = { api, state: await api.storageState() };
     sessions.set(email, s);
@@ -55,6 +58,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   const user = sessions.get(USER);
+  if (spareId) expect((await user!.api.delete(`/api/accounts/${spareId}`, WRITE)).ok(), "cleanup spare account").toBe(true);
   for (const txId of created.splice(0)) {
     const res = await user!.api.delete(`/api/transactions/${txId}`, WRITE);
     expect(res.ok(), `cleanup transaction ${txId}`).toBe(true);
@@ -128,9 +132,32 @@ const SCREENS: Screen[] = [
     controls: (p) => [...nav(p, "Users"), ...buttons(p, "Disable alice@moneylog.test", "Enable dave@moneylog.test")] },
 ];
 
+// Users cannot be deleted, so these are created with the Administrator's API; the e2e database is reset on every run.
+// A long but valid address, as real ones are: the panel and the table must wrap or scroll it, not widen the page.
+const freshEmail = () => `nfr11.a.long.but.valid.address.for.the.layout.check.${Date.now()}.${newUsers++}@moneylog.test`;
+async function forcedChange() {
+  if (!forced) {
+    const email = freshEmail();
+    const res = await (await session(ADMIN)).api.post("/api/admin/users", { ...WRITE, data: { email, displayName: "Temporary Tester", role: "USER" } });
+    expect(res.status(), "administrator creates a user").toBe(201);
+    forced = { email, password: (await res.json()).temporaryPassword as string };
+  }
+  return session(forced.email, forced.password);
+}
+async function spareAccount(api: APIRequestContext) {
+  if (!spareId) {
+    const res = await api.post("/api/accounts", { ...WRITE, data: { name: "Spare category", type: "EXPENSE" } });
+    expect(res.status(), "create the spare account").toBe(201);
+    spareId = (await res.json()).account.id;
+  }
+}
+
 async function show(page: Page, screen: Screen, width: number) {
   await page.context().clearCookies();
-  if (screen.who) await page.context().addCookies((await session(screen.who === "admin" ? ADMIN : USER)).state.cookies);
+  if (screen.who) {
+    const s = screen.who === "forced" ? await forcedChange() : await session(screen.who === "admin" ? ADMIN : USER);
+    await page.context().addCookies(s.state.cookies);
+  }
   await page.setViewportSize({ width, height: 860 });
   await screen.open(page);
 }
@@ -154,12 +181,11 @@ const overflow = (page: Page) => page.evaluate(() => {
   return { scroll: root.scrollWidth, client: root.clientWidth, out: out.slice(0, 5), inner };
 });
 
-for (const screen of SCREENS) {
-  test(`TEST-127 ${screen.name} fits 390, 834 and 1280 px (AC-88)`, async ({ page }) => {
+async function fits(page: Page, screen: Screen, id: string) {
     for (const width of WIDTHS) {
       await show(page, screen, width);
       const o = await overflow(page);
-      for (const note of o.inner) console.log(`NOTE TEST-127 ${screen.name} @ ${width}px: ${note}`);
+      for (const note of o.inner) console.log(`NOTE ${id} ${screen.name} @ ${width}px: ${note}`);
       expect.soft(o.scroll <= o.client ? [] : [`page is ${o.scroll}px wide in ${o.client}px`, ...o.out], `${screen.name} @ ${width}px: sideways page scroll`).toEqual([]);
       const cut: string[] = [];
       for (const control of screen.controls(page)) {
@@ -170,18 +196,22 @@ for (const screen of SCREENS) {
       }
       expect.soft(cut, `${screen.name} @ ${width}px: key controls outside the screen`).toEqual([]);
     }
-  });
+}
 
-  test(`TEST-128 ${screen.name} has no serious axe finding (AC-88)`, async ({ page }) => {
+async function axe(page: Page, screen: Screen, id: string) {
     for (const width of WIDTHS) {
       await show(page, screen, width);
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
       const line = (v: (typeof violations)[number]) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).slice(0, 6).join(" | ")} [${v.nodes.length}]`;
       const serious = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      for (const v of violations.filter((v) => !serious.includes(v))) console.log(`NOTE TEST-128 ${screen.name} @ ${width}px: ${line(v)}`);
+      for (const v of violations.filter((v) => !serious.includes(v))) console.log(`NOTE ${id} ${screen.name} @ ${width}px: ${line(v)}`);
       expect.soft(serious.map(line), `${screen.name} @ ${width}px: serious axe findings`).toEqual([]);
     }
-  });
+}
+
+for (const screen of SCREENS) {
+  test(`TEST-127 ${screen.name} fits 390, 834 and 1280 px (AC-88)`, ({ page }) => fits(page, screen, "TEST-127"));
+  test(`TEST-128 ${screen.name} has no serious axe finding (AC-88)`, ({ page }) => axe(page, screen, "TEST-128"));
 
   test(`TEST-129 ${screen.name}: every control receives focus with Tab (AC-88)`, async ({ page }) => {
     for (const width of WIDTHS) {
@@ -207,6 +237,43 @@ for (const screen of SCREENS) {
       expect.soft(missed, `${screen.name} @ ${width}px: not reachable with Tab`).toEqual([]);
     }
   });
+}
+
+// Follow-up for the screens added in Final (Issue #73): the same two checks as TEST-127 and TEST-128.
+const FINAL: { id: string; screen: Screen }[] = [
+  { id: "TEST-131", screen: { name: "Reports", who: "user", open: async (p) => { await heading(p, "/reports", "Reports"); await expect(p.getByRole("table", { name: "Monthly report" })).toBeVisible(); },
+    controls: (p) => [...nav(p, "Overview", "Accounts", "New transaction", "History", "Loans", "Reports"), p.getByLabel("Year", { exact: true }), p.getByRole("table", { name: "Monthly report" }).getByRole("link").first()] } },
+  { id: "TEST-132", screen: { name: "Users, new user form", who: "admin", open: async (p) => {
+      await heading(p, "/admin/users", "Users");
+      await p.getByRole("button", { name: "New user", exact: true }).click();
+      await expect(p.getByRole("form", { name: "New user" })).toBeVisible();
+    },
+    controls: (p) => [...nav(p, "Users"), ...byLabel(p, "E-mail", "Display name"), ...buttons(p, "Create", "Cancel")] } },
+  { id: "TEST-132", screen: { name: "Users, temporary password shown once", who: "admin", open: async (p) => {
+      await heading(p, "/admin/users", "Users");
+      await p.getByRole("button", { name: "New user", exact: true }).click();
+      await p.getByLabel("E-mail", { exact: true }).fill(freshEmail());
+      await p.getByLabel("Display name", { exact: true }).fill("Temporary Tester Longname Example");
+      await p.getByRole("button", { name: "Create", exact: true }).click();
+      await expect(p.getByTestId("temporary-password")).toBeVisible();
+    },
+    controls: (p) => [...nav(p, "Users"), p.getByTestId("temporary-password"), ...buttons(p, "Done")] } },
+  { id: "TEST-132", screen: { name: "Change password, forced notice", who: "forced", open: async (p) => {
+      await heading(p, "/account/password", "Change password");
+      await expect(p.getByRole("alert").filter({ hasText: "You must change your temporary password" })).toBeVisible();
+    },
+    controls: (p) => [p.getByRole("alert").filter({ hasText: "You must change your temporary password" }), ...byLabel(p, "Current password", "New password", "Repeat new password"), ...buttons(p, "Change password")] } },
+  { id: "TEST-133", screen: { name: "Accounts, delete confirmation", who: "user", open: async (p) => {
+      await spareAccount((await session(USER)).api);
+      await heading(p, "/accounts", "Accounts");
+      await p.getByRole("button", { name: "Delete Spare category", exact: true }).click();
+      await expect(p.getByRole("group", { name: "Confirm delete Spare category" })).toBeVisible();
+    },
+    controls: (p) => [p.getByRole("button", { name: "Confirm delete Spare category", exact: true }), p.getByRole("group", { name: "Confirm delete Spare category" }).getByRole("button", { name: "Cancel", exact: true })] } },
+];
+for (const { id, screen } of FINAL) {
+  test(`${id} ${screen.name} fits 390, 834 and 1280 px (AC-88)`, ({ page }) => fits(page, screen, id));
+  test(`${id} ${screen.name} has no serious axe finding (AC-88)`, ({ page }) => axe(page, screen, id));
 }
 
 // N-5, found by manual inspection (axe does not report it): the favourite star is a control icon (WCAG 1.4.11).

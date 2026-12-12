@@ -1,0 +1,30 @@
+Final #6 NFR-11 follow-up: TEST-131 - TEST-133 on the unchanged user interface (second run, locator of the Delete confirmation corrected)
+Commit checked out: 32946158e1c1b6d8716d8b117770a0753fba9711
+Uncommitted files at start:
+  M e2e/nfr11.spec.ts
+  ?? docs/sprints/sprint-3/tdd-nfr11-followup-run1-locator.txt
+Versions: Node v24.14.0, npm 11.9.0, postgres (PostgreSQL) 16.14 (Debian 16.14-1.pgdg13+1)
+Database: local throw-away PostgreSQL; connection strings and test passwords replaced by [REDACTED]; local paths by <repo>.
+Summary:
+  npx playwright test e2e/nfr11.spec.ts -g "TEST-13[123]"  [2026-12-12 22:20:16 +0700] exit 0: 10 passed (34.1s)
+
+== npx playwright test e2e/nfr11.spec.ts -g "TEST-13[123]"
+
+Running 10 tests using 1 worker
+
+NOTE TEST-131 Reports @ 390px: table scrolls inside its card (597px in 324px)
+  ok  1 [desktop-chromium] › e2e\nfr11.spec.ts:274:7 › TEST-131 Reports fits 390, 834 and 1280 px (AC-88) (1.7s)
+  ok  2 [desktop-chromium] › e2e\nfr11.spec.ts:275:7 › TEST-131 Reports has no serious axe finding (AC-88) (1.8s)
+  ok  3 [desktop-chromium] › e2e\nfr11.spec.ts:274:7 › TEST-132 Users, new user form fits 390, 834 and 1280 px (AC-88) (1.5s)
+  ok  4 [desktop-chromium] › e2e\nfr11.spec.ts:275:7 › TEST-132 Users, new user form has no serious axe finding (AC-88) (1.5s)
+  ok  5 [desktop-chromium] › e2e\nfr11.spec.ts:274:7 › TEST-132 Users, temporary password shown once fits 390, 834 and 1280 px (AC-88) (1.5s)
+  ok  6 [desktop-chromium] › e2e\nfr11.spec.ts:275:7 › TEST-132 Users, temporary password shown once has no serious axe finding (AC-88) (2.1s)
+  ok  7 [desktop-chromium] › e2e\nfr11.spec.ts:274:7 › TEST-132 Change password, forced notice fits 390, 834 and 1280 px (AC-88) (1.0s)
+  ok  8 [desktop-chromium] › e2e\nfr11.spec.ts:275:7 › TEST-132 Change password, forced notice has no serious axe finding (AC-88) (1.2s)
+  ok  9 [desktop-chromium] › e2e\nfr11.spec.ts:274:7 › TEST-133 Accounts, delete confirmation fits 390, 834 and 1280 px (AC-88) (796ms)
+  ok 10 [desktop-chromium] › e2e\nfr11.spec.ts:275:7 › TEST-133 Accounts, delete confirmation has no serious axe finding (AC-88) (2.0s)
+
+  10 passed (34.1s)
+(node:18888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit code: 0

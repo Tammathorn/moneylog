@@ -1,6 +1,6 @@
 # Sprint 3 â€” Software Test Specification (progress)
 
-Version 1.6 (2026-12-12). Levels as in Sprint 2. Implemented in D2: F-16 FR-22. Final: DEF-02 (#63), F-16 FR-21 (#69), F-17 NFR-12 (#71), F-15 (#70), NFR-10 (#72), NFR-11 (#73).
+Version 1.7 (2026-12-12). Levels as in Sprint 2. Implemented in D2: F-16 FR-22. Final: DEF-02 (#63), F-16 FR-21 (#69), F-17 NFR-12 (#71), F-15 (#70), NFR-10 (#72), NFR-11 (#73), NFR-11 follow-up (#73).
 
 | Test | AC | Lvl | Precondition / input | Action | Expected result | File |
 |---|---|---|---|---|---|---|
@@ -84,6 +84,18 @@ Still to add: Reports, the new Administrator user form and the account delete co
 | TEST-129 | AC-88, NFR-11 | E | as TEST-127; a temporary account for the journey (removed afterwards) | Tab through every page; do the main journey with the keyboard only at 390 and 1280 px | every control receives focus; the journey completes | e2e/nfr11.spec.ts |
 
 
+### NFR-11 follow-up (Issue #73)
+
+Test design before any run. #79 closed NFR-11 for the pages that existed when it was written. The Final branches added more screens; the checks below cover them with the same rules (N-1 – N-4 in `F-17-hardening.md`: widths 390, 834 and 1280 px; axe with WCAG 2.0/2.1 A and AA; serious and critical findings fail). The screens are added to `e2e/nfr11.spec.ts` next to the existing ones; no existing check changes. NFR-11 is not claimed for these screens until these checks pass (see Results).
+
+Results (2026-12-12): the 10 new checks (five screens, two checks each) passed on the unchanged user interface on the first complete run (`tdd-nfr11-followup-run.txt`; the first attempt of all had failed on one wrong locator in the new Delete-confirmation check itself, kept as `tdd-nfr11-followup-run1-locator.txt`). CI then failed TEST-132 (temporary-password panel) at 390 px: with the Linux font the new user's e-mail made the page 2 px too wide. The check was tightened to use a long but valid e-mail address, which fails everywhere (RED: page 667 px wide in 390 px, `tdd-nfr11-followup-red.txt`); one style rule (`.success { overflow-wrap: anywhere }` in `client/src/styles.css`) fixed it (GREEN: 10 passed, `tdd-nfr11-followup-green.txt`). Full run on the final commit: server 252, client 38, end-to-end 61 passed, 0 failed, 0 skipped (`tdd-nfr11-followup-full.txt`). At 390 px the monthly report table scrolls inside its card (N-2 allows this). No serious or critical axe finding on any of the five screens at the three widths.
+
+| Test | AC | Lvl | Precondition / input | Action | Expected result | File |
+|---|---|---|---|---|---|---|
+| TEST-131 | AC-88, NFR-11 | E | bob with the data of TEST-127 (income, split card purchase, loan) | open Reports (F-15) at 390, 834 and 1280 px; run axe on each | no sideways page scroll (the monthly table may scroll inside its card, N-2); the Year selector, the main navigation and the first month link inside the width; no serious or critical axe finding | e2e/nfr11.spec.ts |
+| TEST-132 | AC-88, NFR-11 | E | the Administrator; a newly created user with a long but valid e-mail address and a temporary password (F-16 FR-21, AC-81) | open three screens at the three widths and run axe on each: the "New user" form on Users; the one-time temporary-password panel shown after Create; the notice "You must change your temporary password before you continue." on the change-password page, signed in as the new user | as TEST-131 for each screen: no sideways page scroll; every field and button (E-mail, Display name, Create, Cancel; the password and Done; the three password fields and Change password) inside the width; no serious or critical axe finding | e2e/nfr11.spec.ts |
+| TEST-133 | AC-88, NFR-11 | E | bob with one account that is not used by any transaction (removed afterwards) | on Accounts press Delete for that account (DEF-02) at the three widths; run axe on the open confirmation | as TEST-131: no sideways page scroll; the confirmation's Delete and Cancel buttons inside the width; no serious or critical axe finding | e2e/nfr11.spec.ts |
+
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-26 | Test design before implementation of FR-22. |
@@ -99,3 +111,4 @@ Still to add: Reports, the new Administrator user form and the account delete co
 | 1.4 (#73) | 2026-11-29 | TEST-128 star-contrast check extended to the selected state (N-5), before the colour fix. |
 | 1.5 (#73) | 2026-11-29 | Note on 1.4: The selected-state criterion (N-5) and its TEST-128 extension were added in commit `33cfbc8` together with the RED record; the test design for this extension was not committed separately, and the RED run was made before that commit. The failing run is preserved in `tdd-nfr11-red-star-selected.txt`. |
 | 1.6 | 2026-12-12 | Staging integration of the parallel Final branches; each branch's own version rows are kept and labelled with its Issue. |
+| 1.7 | 2026-12-12 | NFR-11 follow-up test design TEST-131 – TEST-133 (#73): Reports, Administrator new-user form and temporary-password panel, forced change-password notice, account delete confirmation. |
