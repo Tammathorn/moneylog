@@ -5,7 +5,7 @@
 | Product | MoneyLog — Personal Money and Expense Logging System |
 | Theme | 7. Personal Money and Expense Logging System (CPE 334 Group Work Specification §6) |
 | Team | Tammathorn Kananurak (67070503489, @Tammathorn) · Chakriwat Srivilai (67070503407, @GusGusxz) |
-| Version | 3.0 — Sprint 2 complete, Sprint 3 in progress; Lab 7 maintenance revision of BR-09 (see §9 for history and approved revisions) |
+| Version | 4.1 — Final v1.0.0 requirements status (2026-12-12); all baseline requirements retained; see §9 for history and approved revisions |
 
 ## 1. Stakeholder problem and context
 
@@ -25,8 +25,8 @@ but has no business seeing anybody's money.
 
 | Actor | Role in system | Responsibilities | May NOT |
 |---|---|---|---|
-| User | `USER` | Signs in; sets opening balances; records payments/charges and money received; reads own balances, debts, summaries and history; manages own accounts; corrects or deletes own transactions; marks favourites and duplicates; reviews loans; changes own password | See or change another user's accounts, transactions or summaries; manage platform users |
-| Administrator | `ADMIN` | Signs in; lists platform users; enables or disables user sign-in | See or change any user's financial accounts, transactions, balances or summaries (BR-20); disable their own account (BR-22) |
+| User | `USER` | Signs in; sets opening balances; records payments/charges and money received; reads own balances, debts, summaries, history and monthly reports; manages own accounts; corrects or deletes own transactions; marks favourites and duplicates; reviews loans; changes own password, including a required first change after an administrator-issued temporary password | See or change another user's accounts, transactions or summaries; manage platform users |
+| Administrator | `ADMIN` | Signs in; lists platform users; enables or disables user sign-in; creates user accounts with one-time temporary passwords | See or change any user's financial accounts, transactions, balances or summaries (BR-20); disable their own account (BR-22) |
 | Anonymous visitor | none | Can open the sign-in page only | Call any protected endpoint (NFR-01) |
 
 One account has exactly one role (Group Work Specification §5.2).
@@ -44,9 +44,10 @@ One account has exactly one role (Group Work Specification §5.2).
   **Payment / charge** and **Money received**.
 - Derived balances, outstanding loans, credit-card debt, income/expense summaries, category
   spending and transaction history.
-- Account management, transaction correction, search/filter, favourites and Duplicate, reports
-  (Sprints 2–3).
-- Administrator user enable/disable.
+- Account management, transaction correction, search/filter, favourites and Duplicate, monthly
+  reports (Sprints 2–3).
+- Administrator user enable/disable and user creation with a temporary password requiring a change
+  at first use.
 
 ### 3.2 Explicit exclusions
 
@@ -128,8 +129,8 @@ Money is THB with two decimals, stored as integer **satang** (1 THB = 100 satang
 | NFR-07 | No real secret is committed; all configuration comes from environment variables documented in `.env.example`. | Review checklist; GitHub secret scanning (Lab 5) | 1 / 2 |
 | NFR-08 | Data survives an application restart and redeploy (durable PostgreSQL). | Restart check locally (S1); GCP restart/redeploy check (Lab 5) | 1 / 2 |
 | NFR-09 | The application is packaged as one Docker image and deployed to GCP (Cloud Run + Cloud SQL) from `main` by a pipeline. | Lab 5 pipeline run | 2 / 2 |
-| NFR-10 | Summary and history for a user with 2,000 transactions respond in < 500 ms (p95, 50 requests) on the reference laptop. | Perf smoke script | 1 (design) / 3 |
-| NFR-11 | Screens are usable at 390 px, 834 px and 1280 px widths; text contrast ≥ 4.5:1 (WCAG 2.1 AA); all controls reachable by keyboard. | Playwright screenshots + checklist | 1 (design) / 3 |
+| NFR-10 | Summary and history for a user with 2,000 transactions respond in < 500 ms (p95, 50 requests) on the reference laptop; Cloud Run is measured after final deployment. | `scripts/perf_smoke.py`; local measurement passes; Cloud Run measurement pending | 1 (design) / 3 (local) |
+| NFR-11 | Screens are usable at 390 px, 834 px and 1280 px widths; text contrast ≥ 4.5:1 (WCAG 2.1 AA); all controls reachable by keyboard. | Playwright/axe checks pass across all pages, including Reports, the Admin new-user form, temporary-password/forced-change screens and account-delete confirmation (TEST-131–133; PR #82, merged to staging `e504098`) | 1 (design) / 3 (met) |
 | NFR-12 | Sign-in attempts are limited to 10 per e-mail per 15 minutes (429 afterwards). | API test | 3 / 3 |
 
 ## 7. Assumptions
@@ -173,5 +174,7 @@ Money is THB with two decimals, stored as integer **satang** (1 THB = 100 satang
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-14 | Sprint 1 baseline. |
-| 3.0 | 2026-11-28 | Lab 7 maintenance change CR-L7-01 (#64): BR-09 allows a negative Cash opening balance down to −10,000,000.00 THB; loans unchanged; D-09 superseded for Cash by D-18. Reviewed by the teammate on the contract PR before implementation. |
 | 2.0 | 2026-11-26 | Sprint 2 revision (approved by both students in PR review): FR-13 subtype rule explicit; BR-06 archived-account code and edit exception; BR-17 lock includes opening balance; decisions D-12–D-17; Q-01 resolved; AS-03 closed. No requirement removed or moved between sprints. |
+| 3.0 | 2026-11-28 | Lab 7 maintenance change CR-L7-01 (#64): BR-09 allows a negative Cash opening balance down to −10,000,000.00 THB; loans unchanged; D-09 superseded for Cash by D-18. Reviewed by the teammate on the contract PR before implementation. |
+| 4.0 | 2026-12-12 | Final status for F-15/F-16/F-17 and DEF-02 after Final PRs #75–#80 merged to staging; states the NFR-10 Cloud Run and NFR-11 page-coverage limitations. No baseline requirement removed. |
+| 4.1 | 2026-12-12 | NFR-11 page coverage completed by TEST-131–133 (PR #82, merged to staging `e504098`); no baseline requirement removed. |

@@ -1,0 +1,29 @@
+Final #6 NFR-11 follow-up: TEST-131 - TEST-133 with the wrapping fix
+Commit checked out: e14455c4b45b3c0e5c3d11b10f2368c2f668ac46
+Uncommitted files at start:
+  M client/src/styles.css
+Versions: Node v24.14.0, npm 11.9.0, postgres (PostgreSQL) 16.14 (Debian 16.14-1.pgdg13+1)
+Database: local throw-away PostgreSQL; connection strings and test passwords replaced by [REDACTED]; local paths by <repo>.
+Summary:
+  npx playwright test e2e/nfr11.spec.ts -g "TEST-13[123]"  [2026-12-12 22:30:12 +0700] exit 0: 10 passed (31.7s)
+
+== npx playwright test e2e/nfr11.spec.ts -g "TEST-13[123]"
+
+Running 10 tests using 1 worker
+
+NOTE TEST-131 Reports @ 390px: table scrolls inside its card (597px in 324px)
+  ok  1 [desktop-chromium] › e2e\nfr11.spec.ts:275:7 › TEST-131 Reports fits 390, 834 and 1280 px (AC-88) (1.6s)
+  ok  2 [desktop-chromium] › e2e\nfr11.spec.ts:276:7 › TEST-131 Reports has no serious axe finding (AC-88) (1.6s)
+  ok  3 [desktop-chromium] › e2e\nfr11.spec.ts:275:7 › TEST-132 Users, new user form fits 390, 834 and 1280 px (AC-88) (1.4s)
+  ok  4 [desktop-chromium] › e2e\nfr11.spec.ts:276:7 › TEST-132 Users, new user form has no serious axe finding (AC-88) (1.5s)
+  ok  5 [desktop-chromium] › e2e\nfr11.spec.ts:275:7 › TEST-132 Users, temporary password shown once fits 390, 834 and 1280 px (AC-88) (1.6s)
+  ok  6 [desktop-chromium] › e2e\nfr11.spec.ts:276:7 › TEST-132 Users, temporary password shown once has no serious axe finding (AC-88) (2.2s)
+  ok  7 [desktop-chromium] › e2e\nfr11.spec.ts:275:7 › TEST-132 Change password, forced notice fits 390, 834 and 1280 px (AC-88) (1.0s)
+  ok  8 [desktop-chromium] › e2e\nfr11.spec.ts:276:7 › TEST-132 Change password, forced notice has no serious axe finding (AC-88) (1.3s)
+  ok  9 [desktop-chromium] › e2e\nfr11.spec.ts:275:7 › TEST-133 Accounts, delete confirmation fits 390, 834 and 1280 px (AC-88) (800ms)
+  ok 10 [desktop-chromium] › e2e\nfr11.spec.ts:276:7 › TEST-133 Accounts, delete confirmation has no serious axe finding (AC-88) (1.9s)
+
+  10 passed (31.7s)
+(node:29632) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit code: 0

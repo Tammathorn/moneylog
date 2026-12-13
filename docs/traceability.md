@@ -1,9 +1,10 @@
 # MoneyLog — Requirements Traceability
 
-Version 2.0 (2026-11-26). One matrix for every baseline FR, BR and NFR, including the approved
+Version 3.1 (2026-12-12). One matrix for every baseline FR, BR and NFR, including the approved
 revisions of SRS 2.0 (marked *rev.*). Columns: requirement → feature/responsibility → sprint → AC or
 NFR verification → planned test → actual test file → result and version. "Pass" means executed
-and passed on the stated version; "Planned" means not yet run. Test files are under
+and passed on the stated PR head or release; a PR-head pass is not a final-release-run result.
+"PLANNED (v1.0.0 final run)" means the check has not run on the final release commit. Test files are under
 `server/tests/`, `client/tests/` and `e2e/`.
 
 ## 1. Requirement matrix
@@ -29,9 +30,10 @@ and passed on the stated version; "Planned" means not yet run. Test files are un
 | FR-17 | F-12 Favourites | 2 | AC-63, AC-64, AC-67 | TEST-75, TEST-76, TEST-79 | favourites.api.test.ts, TransactionDetail.test.tsx | Pass — `ffeead5` (local) + CI on PR |
 | FR-18 | F-12 Duplicate | 2 | AC-65, AC-66 | TEST-78, TEST-80 | TransactionDetail.test.tsx, e2e/sprint2-correction.spec.ts | Pass — `ffeead5` (local) + CI on PR |
 | FR-19 | F-13 Loan overview | 2 | AC-68 – AC-72 | TEST-87 – TEST-91 | loans.test.ts, loans.api.test.ts, Loans.test.tsx | Pass — `ffeead5` (local) + CI on PR |
-| FR-20 | F-15 Monthly reports | 3 | AC-82 – AC-85 | planned | — | Planned (D3) — not run |
-| FR-21 | F-16 Admin creates user | 3 | AC-81 | planned | — | Planned (D3) — not run |
+| FR-20 | F-15 Monthly reports | 3 | AC-82–AC-85 | TEST-113–119 | `server/tests/unit/report.test.ts`, `server/tests/api/reports.api.test.ts`, `client/tests/Reports.test.tsx` | PASS (PR #75 head `2e3cc27`; CI green; merged to staging `2609a19`) |
+| FR-21 | F-16 Admin creates user | 3 | AC-81 | TEST-107–112 | `server/tests/unit/new-user.test.ts`, `server/tests/api/admin-create-user.api.test.ts`, `client/tests/AdminUsers.test.tsx`, `client/tests/ForcedPasswordChange.test.tsx` | PASS (PR #76 head `ca96a6f`; CI green; merged to staging `2609a19`) |
 | FR-22 | F-16 Change own password | 3 | AC-76 – AC-80 | TEST-94 – TEST-98, TEST-100 | password-policy.test.ts, password.api.test.ts, ChangePassword.test.tsx, e2e/sprint3-demo.spec.ts | Pass — `ffeead5` (local) + CI on PR |
+| DEF-02 | F-09 account delete confirmation (Issue #63) | 2 (maintenance) | Delete label, account-named confirmation; Cancel sends no DELETE | TEST-123, TEST-124 | `client/tests/Accounts.test.tsx` | PASS (PR #77 head `999954f`; CI green; merged to staging `2609a19`) |
 | BR-01 | F-05 Allocation = total | 1 (+2 edit) | AC-25, AC-52 | TEST-28, TEST-29, TEST-51, TEST-70 | transaction-rules.test.ts, transactions.api.test.ts, rules.spec.ts, transaction-correction.api.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5`; edit: Pass — `ffeead5` (local) + CI on PR |
 | BR-02 | F-05 Amount limits | 1 | AC-28, AC-52 | TEST-33, TEST-34, TEST-70 | transaction-input.test.ts, transaction-correction.api.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
 | BR-03 | F-05 Header type | 1 | AC-26 | TEST-30, TEST-31 | transaction-rules.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
@@ -41,7 +43,7 @@ and passed on the stated version; "Planned" means not yet run. Test files are un
 | BR-07 | F-03 Balance engine | 1 | AC-15, AC-68 | TEST-17, TEST-24 – TEST-27, TEST-87 | balances.test.ts, loans.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
 | BR-08 | F-07 Income/expense only | 1 | AC-23, AC-35 | TEST-26, TEST-41, TEST-42 | summary.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
 | BR-09 | F-04 Opening rules | 1 | AC-19 | TEST-22 | accounts.api.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
-| BR-09 *rev. 3.0* | F-04 Opening rules (Lab 7, #64) | 1 (maint.) | AC-90, AC-91, AC-19 rev. 2 | TEST-103 – TEST-106, TEST-22 | accounts.api.test.ts, client/tests/Accounts.test.tsx | Planned (Lab 7) — not run |
+| BR-09 *rev. 3.0* | F-04 Opening rules (Lab 7, #64; CR-L7-01) | 1 (maint.) | AC-90, AC-91, AC-19 rev. 2 | TEST-103 - TEST-106, TEST-22 | accounts.api.test.ts, client/tests/Accounts.test.tsx | PASS — TEST-103–106 + regression; v0.3.0 / commit `acab132` (PR #67, deploy run 46258824520, revision `moneylog-00008-tl6`) |
 | BR-10 | F-05 Date range | 1 | AC-28 | TEST-33, TEST-34 | transaction-input.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
 | BR-11 | F-05 Text limits | 1 | AC-28 | TEST-33 | transaction-input.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
 | BR-12 | F-05/F-10 Atomic save/edit | 1 / 2 | AC-25, AC-30, AC-56 | TEST-29, TEST-36, TEST-74 | transactions.api.test.ts, transaction-correction.api.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5`; edit: Pass — `ffeead5` (local) + CI on PR |
@@ -63,25 +65,23 @@ and passed on the stated version; "Planned" means not yet run. Test files are un
 | NFR-04 | F-03 Exact money | 1 | AC-16 | TEST-18, TEST-19 | money.test.ts, balances.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
 | NFR-05 | F-05/F-10 Atomicity | 1 / 2 | AC-25, AC-30, AC-56 | TEST-29, TEST-36, TEST-74 | transactions.api.test.ts, transaction-correction.api.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
 | NFR-06 | F-02 Safe errors | 1 | AC-13 | TEST-15 | http-error.test.ts | Pass — `v0.1.0` (D1) and regression at `ffeead5` |
-| NFR-07 | F-14 Secrets/config | 2 | AC-73 | Lab 5 checks | `.env.example`, Secret Manager, Lab 5 Part 2 | Pass — Lab 5 |
-| NFR-08 | F-14 Durable storage | 2 | AC-74 | Lab 5 C-05; TEST-93 | deployment.md §5 release record | Pass — Lab 5; re-run at `v0.2.0` |
-| NFR-09 | F-14 Docker + GCP pipeline | 2 | AC-75 | Lab 5 C-01–C-06; TEST-93 | ci-docker.yml, deploy.yml, smoke_test.py | Pass — Lab 5; re-run at `v0.2.0` |
-| NFR-10 | F-17 Performance | 3 | AC-87 | perf smoke | — | Planned (D3) — not run (design: index userId,date) |
-| NFR-11 | F-17 Responsive/accessible | 3 | AC-88 | Playwright widths + axe | — | Planned (D3) — not run (design tokens, labels in place) |
-| NFR-12 | F-17 Sign-in rate limit | 3 | AC-86 | API test | — | Planned (D3) — not run |
+| NFR-07 | F-14 Secrets/config | 2 | AC-73 | Lab 5 checks | `.env.example`, Secret Manager, Lab 5 Part 2 | PASS — Lab 5; commit not recorded in the deployment evidence. |
+| NFR-08 | F-14 Durable storage | 2 | AC-74 | Lab 5 C-05; TEST-93 | `docs/labs/lab-05/deployment.md` §5 | PASS — C-05 data persisted across Lab 5 releases A/B and rollback/roll-forward (commits `af6efa2`, `161420e`); v1.0.0 final post-deploy persistence check remains PLANNED. |
+| NFR-09 | F-14 Docker + GCP pipeline | 2 | AC-75 | Lab 5 C-01–C-06; TEST-93 | `.github/workflows/ci-docker.yml`, `.github/workflows/deploy.yml`, `scripts/smoke_test.py` | PASS — Lab 5 pipeline/deploy evidence (commits `af6efa2`, `161420e`); v1.0.0 final deploy/smoke checks remain PLANNED. |
+| NFR-10 | F-17 Performance | 3 | AC-87: 2,000 transactions; 50 requests per endpoint; p95 <500 ms | TEST-125, TEST-126 | `scripts/perf_smoke.py`, `docs/sprints/sprint-3/nfr10-local.txt` | Local PASS: summary p95 62.33 ms; transactions p95 38.60 ms. **PLANNED (v1.0.0 final run): Cloud Run measurement after deployment.** PR #80 CI green, merged `2609a19`. |
+| NFR-11 | F-17 Responsive/accessible | 3 | AC-88: 390/834/1280 px, axe, keyboard; N-5 star contrast | TEST-127–129, TEST-131–133 | `e2e/nfr11.spec.ts`, `docs/sprints/sprint-3/tdd-nfr11-green.txt`, `docs/sprints/sprint-3/tdd-nfr11-followup-green.txt`, `docs/sprints/sprint-3/tdd-nfr11-followup-full.txt` | PASS (PR #82 head `fb9431e`; CI green; merged to staging `e504098`); all pages, including Reports, Admin new-user and temporary-password/forced-change screens, and account Delete confirmation. Earlier NFR-11 branch head: `bddbfc3`. |
+| NFR-12 | F-17 Sign-in rate limit | 3 | AC-86: 10 attempts/e-mail/15 min; next request 429 | TEST-120–122, TEST-130 | `server/tests/unit/rate-limit.test.ts`, `server/tests/api/login-rate-limit.api.test.ts`, `client/tests/LoginRateLimit.test.tsx` | PASS (PR #78 head `a5825ea`; CI green; merged to staging `2609a19`); in-memory counter is per instance and resets on restart. |
 
 ## 2. Coverage gaps and planned final verification
 
-| Gap | Requirement | Why open | Planned verification | Owner / date |
+| Gap / status | Requirement | Why open | Planned verification | Owner / date |
 |---|---|---|---|---|
-| Not implemented | FR-20 (F-15) | Sprint 3 | AC-82 – AC-85: unit `monthlyReport()`, API vs summary, UI table | CS / 2026-12-12 |
-| Not implemented | FR-21 (F-16) | Sprint 3 | AC-81: API + forced change E2E | TK / 2026-12-12 |
-| Not implemented | NFR-12 (F-17) | Sprint 3 | AC-86: API test with fake clock | TK / 2026-12-12 |
-| Not measured | NFR-10 (F-17) | Sprint 3 | AC-87: perf smoke p95 < 500 ms | CS / 2026-12-12 |
-| Not measured | NFR-11 (F-17) | Sprint 3 | AC-88: widths + axe + keyboard | TK / 2026-12-12 |
-| Re-run at release | NFR-08, NFR-09 (AC-74, AC-75) | Needs the `v0.2.0` deploy | TEST-93 on the deployed candidate | TK / 2026-11-29 |
+| **PLANNED (v1.0.0 final run)** | AC-89 / regression | No full-suite result is recorded for the final release commit. | Run the complete release verification on that commit and retain the result. | TK + CS / release |
+| **PLANNED (v1.0.0 final run)** | NFR-10 Cloud Run | Local AC-87 meets the target; the production measurement is intentionally post-deploy. | Run `scripts/perf_smoke.py --allow-cloud-run` against Cloud Run with the approved synthetic account; do not run the generator remotely. | CS / after deployment |
+| Pending confirmation | CR-09 partner UAT | No additional partner finding is verified beyond DEF-02 in the available record. | Confirm with partner team and record any new DEF-xx item. | TK + CS / when received |
+| Deferred after v1.0.0 | CR-07 tooling | PM deferred the Dependabot major action update to avoid changing release-day CI; no functional impact. | Re-evaluate and merge only with green CI after release. | CS / after release |
 
-Every other FR/BR/NFR has implemented behaviour and an executed, passing test.
+All other baseline FR/BR/NFR requirements have implemented behaviour with recorded tests or prior release evidence; this statement does not close the explicit gaps above.
 
 ## 3. Acceptance-criteria status
 
@@ -161,23 +161,23 @@ Every other FR/BR/NFR has implemented behaviour and an executed, passing test.
 | AC-72 | S2 | Yes | TEST-91 | Pass — `ffeead5` (local) + CI on PR |
 | AC-73 | S2 (F-14) | Yes | Lab 5 evidence C-01–C-06 | Pass — Lab 5 C-01–C-06 |
 | AC-74 | S2 (F-14) | Yes | Lab 5 evidence C-01–C-06 | Pass — Lab 5 C-01–C-06 |
-| AC-75 | S2 (F-14) | Yes | TEST-93 | Pass in Lab 5; re-run at `v0.2.0` (TEST-93) |
+| AC-75 | S2 (F-14) | Yes | TEST-93 | PASS — Lab 5 pipeline evidence; **PLANNED (v1.0.0 final run): post-deploy smoke check after final release.** |
 | AC-76 | S3 (FR-22) | Yes | TEST-95, TEST-100 | Pass — `ffeead5` (local) + CI on PR |
 | AC-77 | S3 (FR-22) | Yes | TEST-96 | Pass — `ffeead5` (local) + CI on PR |
 | AC-78 | S3 (FR-22) | Yes | TEST-94, TEST-96 | Pass — `ffeead5` (local) + CI on PR |
 | AC-79 | S3 (FR-22) | Yes | TEST-97 | Pass — `ffeead5` (local) + CI on PR |
 | AC-80 | S3 (FR-22) | Yes | TEST-98, TEST-100 | Pass — `ffeead5` (local) + CI on PR |
-| AC-81 | S3 | No | planned | Planned (D3) — not run |
-| AC-82 | S3 | No | planned | Planned (D3) — not run |
-| AC-83 | S3 | No | planned | Planned (D3) — not run |
-| AC-84 | S3 | No | planned | Planned (D3) — not run |
-| AC-85 | S3 | No | planned | Planned (D3) — not run |
-| AC-86 | S3 | No | planned | Planned (D3) — not run |
-| AC-87 | S3 | No | planned | Planned (D3) — not run |
-| AC-88 | S3 | No | planned | Planned (D3) — not run |
-| AC-89 | S3 | No | planned | Planned (D3) — not run |
-| AC-90 | S1 (Lab 7) | Yes | TEST-103, TEST-105, TEST-106 | Planned (Lab 7) — not run |
-| AC-91 | S1 (Lab 7) | Yes | TEST-104, TEST-105 | Planned (Lab 7) — not run |
+| AC-81 | S3 (FR-21) | Yes | TEST-107–112 | `new-user.test.ts`, `admin-create-user.api.test.ts`, `AdminUsers.test.tsx`, `ForcedPasswordChange.test.tsx` | PASS (PR #76 CI green; merged to staging `2609a19`) |
+| AC-82 | S3 (FR-20) | Yes | TEST-113, TEST-115, TEST-116 | `report.test.ts`, `reports.api.test.ts` | PASS (PR #75 CI green; merged to staging `2609a19`) |
+| AC-83 | S3 (FR-20) | Yes | TEST-114 | `report.test.ts` | PASS (PR #75 CI green; merged to staging `2609a19`) |
+| AC-84 | S3 (FR-20) | Yes | TEST-115–118 | `reports.api.test.ts` | PASS (PR #75 CI green; merged to staging `2609a19`) |
+| AC-85 | S3 (FR-20) | Yes | TEST-119 | `Reports.test.tsx` | PASS (PR #75 CI green; merged to staging `2609a19`) |
+| AC-86 | S3 (NFR-12) | Yes | TEST-120–122, TEST-130 | `rate-limit.test.ts`, `login-rate-limit.api.test.ts`, `LoginRateLimit.test.tsx` | PASS (PR #78 CI green; merged to staging `2609a19`) |
+| AC-87 | S3 (NFR-10) | Yes | TEST-125, TEST-126 | `scripts/perf_smoke.py`; local output `nfr10-local.txt` | Local PASS: p95 62.33 ms summary / 38.60 ms transactions; Cloud Run **PLANNED (v1.0.0 final run)**. PR #80 CI green; merged `2609a19`. |
+| AC-88 | S3 (NFR-11) | Yes | TEST-127–129, TEST-131–133 | `e2e/nfr11.spec.ts`, `docs/sprints/sprint-3/tdd-nfr11-followup-green.txt` | PASS (PR #82 CI green; merged to staging `e504098`); all pages including the Final screens. |
+| AC-89 | S3 regression | Yes | final release verification | release verification script | **PLANNED (v1.0.0 final run)**; PR CI is not the final release-commit result. |
+| AC-90 | S1 (Lab 7) | Yes | TEST-103, TEST-105, TEST-106 | `accounts.api.test.ts`, `client/tests/Accounts.test.tsx` | PASS — deploy regression run 46258824520; recorded in Lab 7 report. |
+| AC-91 | S1 (Lab 7) | Yes | TEST-104, TEST-105 | `accounts.api.test.ts`, `client/tests/Accounts.test.tsx` | PASS — deploy regression run 46258824520; recorded in Lab 7 report. |
 
 ## 4. Version history
 
@@ -185,3 +185,5 @@ Every other FR/BR/NFR has implemented behaviour and an executed, passing test.
 |---|---|---|
 | 1.0 | 2026-11-14 | Sprint 1 baseline matrix. |
 | 2.0 | 2026-11-26 | Sprint 2 complete and Sprint 3 progress: actual files and results for every row, AC status table, SRS 2.0 revisions, explicit gaps. |
+| 3.0 | 2026-12-12 | Updated F-15/F-16/F-17 and DEF-02 rows with merged PR evidence, added final-run PLANNED rows and named NFR-11 coverage gaps. No baseline requirement removed. |
+| 3.1 | 2026-12-12 | Added commit/tag references for BR-09 rev. 3.0 and Lab 5 NFR evidence; retained explicit planned final-release checks. |

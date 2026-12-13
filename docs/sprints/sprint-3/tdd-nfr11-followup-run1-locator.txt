@@ -1,0 +1,111 @@
+Final #6 NFR-11 follow-up: new checks TEST-131 - TEST-133 on the unchanged user interface
+Commit checked out: 32946158e1c1b6d8716d8b117770a0753fba9711
+Uncommitted files at start:
+  M e2e/nfr11.spec.ts
+Versions: Node v24.14.0, npm 11.9.0, postgres (PostgreSQL) 16.14 (Debian 16.14-1.pgdg13+1)
+Database: local throw-away PostgreSQL; connection strings and test passwords replaced by [REDACTED]; local paths by <repo>.
+Summary:
+  npx playwright test e2e/nfr11.spec.ts -g "TEST-13[123]"  [2026-12-12 22:19:29 +0700] exit 1: 1 failed | 9 passed (33.0s)
+
+== npx playwright test e2e/nfr11.spec.ts -g "TEST-13[123]"
+
+Running 10 tests using 1 worker
+
+NOTE TEST-131 Reports @ 390px: table scrolls inside its card (597px in 324px)
+  ok  1 [desktop-chromium] › e2e\nfr11.spec.ts:274:7 › TEST-131 Reports fits 390, 834 and 1280 px (AC-88) (1.6s)
+  ok  2 [desktop-chromium] › e2e\nfr11.spec.ts:275:7 › TEST-131 Reports has no serious axe finding (AC-88) (1.7s)
+  ok  3 [desktop-chromium] › e2e\nfr11.spec.ts:274:7 › TEST-132 Users, new user form fits 390, 834 and 1280 px (AC-88) (1.4s)
+  ok  4 [desktop-chromium] › e2e\nfr11.spec.ts:275:7 › TEST-132 Users, new user form has no serious axe finding (AC-88) (1.5s)
+  ok  5 [desktop-chromium] › e2e\nfr11.spec.ts:274:7 › TEST-132 Users, temporary password shown once fits 390, 834 and 1280 px (AC-88) (1.5s)
+  ok  6 [desktop-chromium] › e2e\nfr11.spec.ts:275:7 › TEST-132 Users, temporary password shown once has no serious axe finding (AC-88) (2.1s)
+  ok  7 [desktop-chromium] › e2e\nfr11.spec.ts:274:7 › TEST-132 Change password, forced notice fits 390, 834 and 1280 px (AC-88) (1.0s)
+  ok  8 [desktop-chromium] › e2e\nfr11.spec.ts:275:7 › TEST-132 Change password, forced notice has no serious axe finding (AC-88) (1.2s)
+  x   9 [desktop-chromium] › e2e\nfr11.spec.ts:274:7 › TEST-133 Accounts, delete confirmation fits 390, 834 and 1280 px (AC-88) (826ms)
+  ok 10 [desktop-chromium] › e2e\nfr11.spec.ts:275:7 › TEST-133 Accounts, delete confirmation has no serious axe finding (AC-88) (1.8s)
+
+
+  1) [desktop-chromium] › e2e\nfr11.spec.ts:274:7 › TEST-133 Accounts, delete confirmation fits 390, 834 and 1280 px (AC-88)
+
+    Error: Accounts, delete confirmation @ 390px: key controls outside the screen
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "getByRole('group', { name: 'Confirm delete Spare category' }).getByRole('button', { name: 'Delete', exact: true }): not visible",
+    + ]
+
+      194 |         if (box.x < -0.5 || box.x + box.width > width + 0.5) cut.push(`${control}: spans ${Math.round(box.x)}..${Math.round(box.x + box.width)}px`);
+      195 |       }
+    > 196 |       expect.soft(cut, `${screen.name} @ ${width}px: key controls outside the screen`).toEqual([]);
+          |                                                                                        ^
+      197 |     }
+      198 | }
+      199 |
+        at fits (C:\Users\Tamat\OpenBot\Agents\agent-42f47cef-11bc-4fb2-b1da-e46484b69a84\work\moneylog\repo\e2e\nfr11.spec.ts:196:88)
+
+    Error: Accounts, delete confirmation @ 834px: key controls outside the screen
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "getByRole('group', { name: 'Confirm delete Spare category' }).getByRole('button', { name: 'Delete', exact: true }): not visible",
+    + ]
+
+      194 |         if (box.x < -0.5 || box.x + box.width > width + 0.5) cut.push(`${control}: spans ${Math.round(box.x)}..${Math.round(box.x + box.width)}px`);
+      195 |       }
+    > 196 |       expect.soft(cut, `${screen.name} @ ${width}px: key controls outside the screen`).toEqual([]);
+          |                                                                                        ^
+      197 |     }
+      198 | }
+      199 |
+        at fits (C:\Users\Tamat\OpenBot\Agents\agent-42f47cef-11bc-4fb2-b1da-e46484b69a84\work\moneylog\repo\e2e\nfr11.spec.ts:196:88)
+
+    Error: Accounts, delete confirmation @ 1280px: key controls outside the screen
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "getByRole('group', { name: 'Confirm delete Spare category' }).getByRole('button', { name: 'Delete', exact: true }): not visible",
+    + ]
+
+      194 |         if (box.x < -0.5 || box.x + box.width > width + 0.5) cut.push(`${control}: spans ${Math.round(box.x)}..${Math.round(box.x + box.width)}px`);
+      195 |       }
+    > 196 |       expect.soft(cut, `${screen.name} @ ${width}px: key controls outside the screen`).toEqual([]);
+          |                                                                                        ^
+      197 |     }
+      198 | }
+      199 |
+        at fits (C:\Users\Tamat\OpenBot\Agents\agent-42f47cef-11bc-4fb2-b1da-e46484b69a84\work\moneylog\repo\e2e\nfr11.spec.ts:196:88)
+
+    Error Context: test-results\nfr11-TEST-133-Accounts-de-0fc01--390-834-and-1280-px-AC-88--desktop-chromium\error-context.md
+
+    Error Context: test-results\nfr11-TEST-133-Accounts-de-0fc01--390-834-and-1280-px-AC-88--desktop-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\nfr11-TEST-133-Accounts-de-0fc01--390-834-and-1280-px-AC-88--desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\nfr11-TEST-133-Accounts-de-0fc01--390-834-and-1280-px-AC-88--desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [desktop-chromium] › e2e\nfr11.spec.ts:274:7 › TEST-133 Accounts, delete confirmation fits 390, 834 and 1280 px (AC-88)
+  9 passed (33.0s)
+(node:40212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit code: 1

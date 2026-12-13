@@ -1,41 +1,36 @@
-# MoneyLog — Remaining work and completion plan (to 13 December 2026)
+# MoneyLog — Remaining work and completion plan
 
-Version 1.0 (2026-11-26). Final examinations run 1–11 December, so the plan keeps the product work
-before 30 November and uses December only for bounded completion, defects, verification and the
-video. Owners: **TK** = Tammathorn Kananurak, **CS** = Chakriwat Srivilai.
+Version 2.0 (2026-12-12). Status after the six Final PRs merged to `staging` at `2609a19`.
+Owners: **TK** = Tammathorn Kananurak, **CS** = Chakriwat Srivilai.
 
 ## 1. Feature and defect status
 
-| Feature or defect | Current status | Remaining action | Depends on | Owner and target |
-|---|---|---|---|---|
-| F-09 – F-13 | Implemented; AC-43 – AC-72 tested and passing on PRs #46 – #49 | Teammate review and merge into `staging`; release `v0.2.0` to `main`; TEST-93 on the deployed candidate | CS review | CS review by 2026-11-28; TK release by 2026-11-29 |
-| F-16 FR-22 change own password | Implemented; AC-76 – AC-80 tested (TEST-94 – TEST-98) | Merge with `v0.2.0` | PR #50 review | CS by 2026-11-28 |
-| F-16 FR-21 admin creates user | Contract (AC-81) written; not implemented | Migration `mustChangePassword`, `POST /api/admin/users`, forced change at first sign-in, tests | FR-22 (done) | TK, implemented 2026-11-30; tested 2026-12-12 |
-| F-15 Monthly reports | Contract (AC-82 – AC-85) written; not implemented | `monthlyReport()` + API + Reports page + tests | F-07, F-11 | CS, 2026-11-30 (code) / 2026-12-12 (verification) |
-| F-17 NFR-12 rate limit | Contract (AC-86) written; not implemented | Sliding-window limiter on login + API test with fake clock | — | TK, 2026-11-30 |
-| F-17 NFR-10 performance | Contract (AC-87); design index exists | Seed 2,000 transactions; `perf_smoke.py`; record p95 local and Cloud Run | F-11 | CS, 2026-12-12 |
-| F-17 NFR-11 responsive/accessible | Contract (AC-88) | Playwright at 390/834/1280 px, axe check, keyboard run of the journey | all screens | TK, 2026-12-12 |
-| CR-07 Dependabot PR #29 | Open (deferred) | Merge only with green CI after the final release candidate | — | CS, 2026-12-12 |
-| CR-09 Lab 6 UAT findings | Pending (partner team testing) | Triage each finding as DEF-xx, fix with red/green test, re-test with partner | Partner team | TK + CS, fixes by 2026-11-30, re-test by 2026-12-12 |
-| CR-10 Lab 7 findings | Pending | Same process as CR-09 | Lab 7 | TK + CS, by 2026-12-12 |
+| Feature or item | Current status | Remaining action and reason | Owner / target |
+|---|---|---|---|
+| F-09–F-13 | Implemented and tested; PRs #46–#49 | None for staging. Release/deployment evidence is maintained in the deployment record. | — |
+| F-16 FR-22 password change | Implemented and tested (PR #50; TEST-94–100) | None. | — |
+| F-16 FR-21 admin creates user | Implemented and tested (PR #76; TEST-107–112; CI green) | None for staging. | — |
+| F-15 monthly reports | Implemented and tested (PR #75; TEST-113–119; CI green) | None for staging. | — |
+| F-17 NFR-12 sign-in rate limit | Implemented and tested (PR #78; TEST-120–122, 130; CI green) | None for staging. Limitation: in-memory count is per Cloud Run instance and resets on restart; with two instances limits can be independent. | — |
+| F-17 NFR-10 performance | Local AC-87 measurement passed: 2,000 synthetic transactions, 50 requests per endpoint; p95 62.33 ms (`/api/summary`) and 38.60 ms (`/api/transactions`), target <500 ms (PR #80; CI green) | **PLANNED (v1.0.0 final run):** measure on Cloud Run after final deployment using the approved synthetic account. Never run the generator remotely. | CS / after final deploy |
+| F-17 NFR-11 responsive/accessibility | Met across all pages; TEST-127–129 and TEST-131–133 (PR #82; CI green; merged to staging e504098) | None for staging. | — |
+| DEF-02 (Issue #63) | Resolved by PR #77; TEST-123/124; CI green | None. | — |
+| CR-07 Dependabot PR #29 | Deferred after v1.0.0 by PM decision 2026-12-12 to avoid a release-day CI change; no functional impact | Re-evaluate after release; merge only with green CI. | CS / after release |
+| CR-09 Lab 6 UAT | Pending: no further finding beyond DEF-02 has been verified in the available record | Confirm whether partner UAT has additional findings; record each as DEF-xx if received. | TK + CS / when partner response is available |
+| CR-10 / CR-L7-01 | Done; implemented and deployed in v0.3.0 (`acab132`); TEST-103–106 and regression run 46258824520 | None. Post-deploy checks are recorded in the Lab 7 report. | — |
 
-## 2. Dated plan
+## 2. Final verification still required
 
-| Date | Milestone |
-|---|---|
-| 2026-11-28 | All Sprint 2/3-progress PRs reviewed and merged into `staging`; Lab 6 partner UAT finished on the Sprint 1 deployment |
-| 2026-11-29 | Release `v0.2.0` to `main` (ruleset), automatic deploy, TEST-93 post-deploy journey and persistence check, D2 PDF submitted |
-| 2026-11-30 | Remaining Sprint 3 code (FR-21, F-15, NFR-12) on feature branches with tests; Lab 6 defects fixed |
-| 2026-12-01 – 12-11 | Examinations: only reviews, CI fixes and small defects |
-| 2026-12-12 | NFR-10/NFR-11 verification, UAT re-tests, regression on the release candidate, final video recorded |
-| 2026-12-13 | Final release `v1.0.0` on `main`, deployed and tagged; final documentation |
+| Check | Status | Evidence or next step |
+|---|---|---|
+| Final release full-suite check (AC-89) | **PLANNED (v1.0.0 final run)** | Run the release verification script on the final release commit; do not treat PR CI as the final release-commit run. |
+| NFR-10 Cloud Run measurement | **PLANNED (v1.0.0 final run)** | After deployment, run `python scripts/perf_smoke.py --allow-cloud-run` with `PERF_BASE_URL`, `PERF_EMAIL` and `PERF_PASSWORD` set in the shell for the approved synthetic account. |
+| CR-09 partner UAT closure | Pending external confirmation | Ask the partner team whether there are any findings beyond DEF-02; no additional finding is assumed. |
+| CR-07 Dependabot maintenance | Deferred after v1.0.0 | Review PR #29 after release; no product impact. |
 
-## 3. Readiness review (2026-11-26)
+## 3. Version history
 
-- **Ready:** Sprint 1 slice (regression green), all Sprint 2 features with contracts, TDD and passing
-  tests, one Sprint 3 workflow (FR-22), delivery pipeline with ruleset, deploy-by-SHA and rollback.
-- **Risk:** reviews and the release depend on both students being available before 29 November;
-  mitigation: PRs are small and stacked in merge order, each with CI green.
-- **Risk:** the Lab 6 window and the `v0.2.0` deploy share the same URL; mitigation: deploy only after
-  the partner team finishes or after telling them (DoD 7).
-- **Not ready:** FR-21, F-15, NFR-10/11/12 (planned above, contracts in place).
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | 2026-11-26 | Initial completion plan. |
+| 2.0 | 2026-12-12 | Replaced stale planned statuses with final PR evidence, named open verification work, documented NFR-12's instance-local limit and CR-07 deferral. |
